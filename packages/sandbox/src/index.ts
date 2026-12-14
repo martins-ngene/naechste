@@ -81,6 +81,7 @@ const META_PREVIEW = "naechste_preview";
 const META_APP_ID = "naechste_app_id";
 const META_EXPIRES_AT = "naechste_expires_at";
 const ACTIVE_STATES = new Set(["created", "starting", "started", "replacing", "updating"]);
+const GONE_STATES = new Set(["destroying", "destroyed"]);
 
 interface FlyCheck {
   name: string;
@@ -180,7 +181,8 @@ export function createSandboxClient(options: SandboxOptions) {
   async function destroyPreview(previewId: string): Promise<boolean> {
     if (!/^[0-9a-f]{8,32}$/.test(previewId)) return false;
     const machine = await api<FlyMachine>("GET", `/machines/${previewId}`);
-    if (!machine.data || !isPreview(machine.data)) return false;
+    // Fly keeps returning destroyed machines for a while.
+    if (!machine.data || !isPreview(machine.data) || GONE_STATES.has(machine.data.state)) return false;
     const { status } = await api("DELETE", `/machines/${previewId}?force=true`);
     return status !== 404;
   }
@@ -189,7 +191,7 @@ export function createSandboxClient(options: SandboxOptions) {
   async function cleanupExpired(): Promise<string[]> {
     const destroyed: string[] = [];
     for (const machine of await listMachines()) {
-      if (statusOf(machine) === "expired" && machine.state !== "destroyed" && machine.state !== "destroying") {
+      if (statusOf(machine) === "expired" && !GONE_STATES.has(machine.state)) {
         await api("DELETE", `/machines/${machine.id}?force=true`);
         destroyed.push(machine.id);
       }

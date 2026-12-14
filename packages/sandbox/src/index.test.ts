@@ -232,6 +232,8 @@ describe("destroyPreview", () => {
     const sandbox = client(fly);
     expect(await sandbox.destroyPreview("abc123456789")).toBe(false);
     expect(await sandbox.destroyPreview("fff000111222")).toBe(false);
-    expect(fly.machines).toHaveLength(1);
+    fly.machines.push(preview("abc000000001", "destroyed"));
+    expect(await sandbox.destroyPreview("abc000000001")).toBe(false);
+    expect(fly.calls.filter((c) => c.method === "DELETE")).toHaveLength(0);
   });
 });
