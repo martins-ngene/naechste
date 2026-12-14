@@ -1,81 +1,28 @@
 /**
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Generated from the app spec. The components in src/components render
- * whatever is described here.
+ * The app's data model, read at runtime: the page template names the app
+ * (data-app-id) and the PageController passes the spec as initial state.
+ * Keeping it out of the bundle lets every generated app ship the same
+ * prebuilt frontend.
  */
+import { loadState } from '@nextcloud/initial-state'
 import type { EntityMeta, NavigationMeta } from './types'
 
-export const APP_ID = "leave_desk"
+interface UiSpec {
+	appName: string
+	entities: EntityMeta[]
+	navigation: NavigationMeta[]
+}
 
-export const APP_NAME = "Leave Desk"
+export const ROOT = document.getElementById('naechste-app') as HTMLElement
 
-export const ENTITIES: EntityMeta[] = [
-	{
-		"name": "LeaveRequest",
-		"label": "Leave request",
-		"labelPlural": "Leave requests",
-		"path": "leave-request",
-		"titleField": "type",
-		"listFields": [
-			"type",
-			"startDate",
-			"endDate",
-			"status"
-		],
-		"views": [
-			"list",
-			"form",
-			"detail"
-		],
-		"fields": [
-			{
-				"name": "startDate",
-				"label": "Start date",
-				"type": "date",
-				"required": true
-			},
-			{
-				"name": "endDate",
-				"label": "End date",
-				"type": "date",
-				"required": true
-			},
-			{
-				"name": "type",
-				"label": "Type",
-				"type": "enum",
-				"required": true,
-				"options": [
-					"vacation",
-					"sick",
-					"other"
-				]
-			},
-			{
-				"name": "note",
-				"label": "Note",
-				"type": "text",
-				"required": false
-			},
-			{
-				"name": "status",
-				"label": "Status",
-				"type": "enum",
-				"required": false,
-				"options": [
-					"pending",
-					"approved",
-					"rejected"
-				]
-			}
-		]
-	}
-]
+export const APP_ID = ROOT.dataset.appId as string
 
-export const NAVIGATION: NavigationMeta[] = [
-	{
-		"entity": "LeaveRequest",
-		"label": "Leave requests"
-	}
-]
+const spec = loadState<UiSpec>(APP_ID, 'spec')
+
+export const APP_NAME = spec.appName
+
+export const ENTITIES: EntityMeta[] = spec.entities
+
+export const NAVIGATION: NavigationMeta[] = spec.navigation

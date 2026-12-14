@@ -19,12 +19,25 @@ describe.each([
     expect(specToFiles(spec, options)).toEqual(files);
   });
 
-  it.each(files.filter((f) => f.path !== "LICENSE").map((f) => [f.path, f.contents]))(
+  // LICENSE and the prebuilt bundle are large and checked separately.
+  const reviewable = files.filter(
+    (f) => f.path !== "LICENSE" && !f.path.startsWith("js/") && !f.path.startsWith("css/"),
+  );
+
+  it.each(reviewable.map((f) => [f.path, f.contents]))(
     "renders %s",
     async (path, contents) => {
       await expect(contents).toMatchFileSnapshot(`__snapshots__/${name}/${path}.snap`);
     },
   );
+
+  it("ships the prebuilt frontend named after the app", () => {
+    const bundle = files.find((f) => f.path === `js/${name}-main.mjs`);
+    expect(bundle?.contents).toContain(`"${name}"`);
+    expect(bundle?.contents).not.toContain("naechste_app");
+    expect(bundle?.contents).not.toContain("sourceMappingURL");
+    expect(files.some((f) => f.path === `css/${name}-main.css`)).toBe(true);
+  });
 
   it("ships the AGPL license", () => {
     const license = files.find((f) => f.path === "LICENSE")!;
