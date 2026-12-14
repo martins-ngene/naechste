@@ -75,9 +75,15 @@ importers:
 
   packages/sandbox:
     devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
       typescript:
         specifier: ^5
         version: 5.9.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.8)(vite@8.4.3(@types/node@22.20.8)(jiti@2.7.0))
 
 packages:
 
