@@ -26,10 +26,9 @@ const envSchema = z.object({
   FLY_ORG: z.string().trim().min(1).default("personal"),
   FLY_SANDBOX_APP: z.string().trim().min(1).default("naechste-sandbox"),
   FLY_REGION: z.string().trim().min(1).default("fra"),
-  SANDBOX_NEXTCLOUD_IMAGE: z.string().trim().min(1).default("nextcloud:stable"),
-  SANDBOX_ADMIN_USER: z.string().trim().min(1).default("admin"),
-  SANDBOX_ADMIN_PASSWORD: required,
-  SANDBOX_TTL_MINUTES: z.coerce.number().int().positive().default(30),
+  SANDBOX_IMAGE: z.string().trim().min(1).default("registry.fly.io/naechste-sandbox:nc35"),
+  SANDBOX_TTL_MINUTES: z.coerce.number().int().positive().max(240).default(30),
+  SANDBOX_MAX_PREVIEWS: z.coerce.number().int().positive().default(3),
 
   // Web app
   NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
