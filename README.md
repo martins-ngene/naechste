@@ -6,8 +6,9 @@ Nächste ("next" in German) is an open-source app builder for Nextcloud.
 Describe the app you want in plain English, preview it running inside a
 throwaway Nextcloud, then install it into your own Nextcloud with one click.
 
-> Status: early development. This repository currently holds the project
-> foundation; the remaining features land step by step (see the build steps below).
+> Status: early development. Generation, previews, downloads, GitHub export
+> and the connector all work; a hosted version and a demo are next (see the
+> build steps below).
 
 ## Why
 
@@ -41,7 +42,7 @@ keep, edit and publish.
 ┌────────────────────────────────────────────┐
 │ nextcloud-app/naechste_connector  (PHP)    │
 │ installed in YOUR Nextcloud; receives and  │
-│ installs generated apps (shared secret)    │
+│ installs generated apps (per-instance key) │
 └────────────────────────────────────────────┘
 ```
 
@@ -84,6 +85,75 @@ Open http://localhost:3000.
 | `pnpm test` | Runs the unit and snapshot tests. |
 | `pnpm --filter @naechste/sandbox image:push` | Builds and pushes the preview image to the Fly registry. |
 | `pnpm --filter @naechste/generator gen "<prompt>" --out ./out/<appId>` | Generates an app from a sentence and validates it. |
+
+### Using the builder
+
+The home page is the whole product:
+
+1. **Describe** the app and press **Generate** (or ⌘/Ctrl + Enter). Progress
+   streams from `POST /api/generate/stream` as newline-delimited JSON, one
+   line per stage: designing the spec, repairing it if the first attempt
+   failed validation, rendering the files, and the App Store checks.
+2. **Look at it.** *Preview* draws the app's screens in the browser from the
+   spec, instantly, with a sample record you can add to, edit and delete.
+   *Files* is a read-only browser of every generated file. *Spec* lets you
+   edit the spec and render again without calling the model. *App Store
+   checks* lists what publishing still needs.
+3. **Run it for real** with **Start a Nextcloud preview** (see below), which
+   opens the actual PHP and Vue app in a throwaway Nextcloud in a new tab.
+4. **Ship it:** download it, export it to GitHub, or install it into your own
+   Nextcloud through the connector. **Publishing details** (author, email,
+   repository, version) are written into `info.xml` first.
+
+The last generated app is kept in the tab's session storage, so a reload or
+the GitHub sign-in round trip doesn't lose it.
+
+### Install into your own Nextcloud
+
+Enable the [Nächste Connector](nextcloud-app/naechste_connector) app in your
+Nextcloud, copy the URL and key from its admin settings, and paste them into
+**Install to my Nextcloud**. The browser signs each request with the key and
+sends the app straight to your Nextcloud, so this also works for a Nextcloud
+on `localhost` or your home network, and the Nächste server never sees the
+key. To package the connector for another server:
+
+```bash
+tar -czf naechste_connector.tar.gz -C nextcloud-app naechste_connector
+```
+
+The connector only ever replaces apps it installed itself; see its README for
+the protocol and security rules.
+
+### Downloads and App Store pre-checks
+
+`POST /api/download` returns the app as `.zip` or `.tar.gz`, with a single
+top folder named after the app id, which is the layout Nextcloud and the App
+Store expect. The App Store checks run on the files and report what blocks
+publishing, what to fix (placeholder author, missing screenshot or
+changelog), and what only you can do: register the app id, sign the release
+with your certificate and upload the `.tar.gz`.
+`GET /api/appstore/name?appId=…` tells you whether the App Store already has
+an app with that id.
+
+### GitHub export
+
+**Export to GitHub** creates a new repository in your account and pushes the
+app as its first commit, with `info.xml` pointing at the new repository. To
+turn it on, create a GitHub OAuth app with the callback URL
+`<NEXT_PUBLIC_APP_URL>/api/github/callback` and set `GITHUB_CLIENT_ID`,
+`GITHUB_CLIENT_SECRET` and `SESSION_SECRET` (32+ random characters). The
+token is kept only in an encrypted, HTTP-only cookie for eight hours. Public
+repositories ask for the `public_repo` scope; private ones for `repo`.
+
+### Deploy to Vercel
+
+1. Import the repository in Vercel and set the project's **Root Directory**
+   to `apps/web`. `apps/web/vercel.json` installs the whole workspace and
+   builds the packages before the web app.
+2. Add the environment variables from `.env.example` (at least
+   `OPENAI_API_KEY`, `FLY_API_TOKEN` and `NEXT_PUBLIC_APP_URL`).
+3. Push the preview image once (`pnpm --filter @naechste/sandbox image:push`)
+   so previews can start.
 
 ### How generation works
 
@@ -165,19 +235,20 @@ changing it, run `pnpm --filter @naechste/sandbox image:push` (after
 
 Configuration lives in `.env` (never committed). The web app validates it at
 runtime, not at build time, and fails with a message naming each missing
-variable. Required: `OPENAI_API_KEY`, `FLY_API_TOKEN` and
-`CONNECTOR_SHARED_SECRET`. `SANDBOX_ADMIN_PASSWORD` is only used by the local
-Docker Compose setup.
+variable. Required: `OPENAI_API_KEY` and `FLY_API_TOKEN`. GitHub export is
+optional and needs `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` and
+`SESSION_SECRET`. The connector needs nothing here: each Nextcloud has its own
+key. `SANDBOX_ADMIN_PASSWORD` is only used by the local Docker Compose setup.
 
 ## Build steps
 
 - [x] **Step 1:** monorepo foundation, environment config, docs
 - [x] **Step 2:** generator: prompt → app spec → Nextcloud app files (PHP + Vue), validated with `php -l`, `info.xsd` and a frontend build; `POST /api/generate`
 - [x] **Step 3:** sandbox: boot Nextcloud on Fly Machines, install the generated app, return a preview URL, auto-expire; `POST/GET/DELETE /api/preview`
-- [ ] **Step 4:** web: prompt UI, live generation progress, file browser and in-browser preview
-- [ ] **Step 5:** connector app: install generated apps into your own Nextcloud
-- [ ] **Step 6:** download as zip, App Store pre-checks, GitHub export
-- [ ] **Step 7:** polish, deploy to Vercel, demo video, write-up
+- [x] **Step 4:** web: prompt UI, live generation progress, file browser and in-browser preview; `POST /api/generate/stream`
+- [x] **Step 5:** connector app: install generated apps into your own Nextcloud
+- [x] **Step 6:** download as zip or tar.gz, App Store pre-checks, GitHub export; `POST /api/download`, `/api/github/*`
+- [ ] **Step 7:** polish, deploy to Vercel, demo video, write-up (Vercel config and write-up draft in `docs/WRITEUP.md` done)
 
 ## Contributing
 
