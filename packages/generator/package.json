@@ -11,6 +11,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./validate": {
+      "types": "./dist/validate.d.ts",
+      "default": "./dist/validate.js"
     }
   },
   "scripts": {
@@ -18,7 +22,8 @@
     "lint": "node scripts/embed-static.mjs && tsc --noEmit -p tsconfig.json",
     "typecheck": "node scripts/embed-static.mjs && tsc --noEmit -p tsconfig.json",
     "test": "node scripts/embed-static.mjs && vitest run",
-    "embed": "node scripts/embed-static.mjs"
+    "embed": "node scripts/embed-static.mjs",
+    "gen": "pnpm run build >/dev/null && node dist/cli.js"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
@@ -27,5 +32,12 @@
   },
   "dependencies": {
     "zod": "^4.6.7"
-  }
+  },
+  "bin": {
+    "naechste-gen": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schema"
+  ]
 }
