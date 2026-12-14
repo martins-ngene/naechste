@@ -37,3 +37,19 @@ export async function readJson(
     return { ok: false, response: jsonError(400, "Body must be JSON") };
   }
 }
+
+/**
+ * True when the request comes from this site. Browsers always send Origin
+ * on cross-site POST and DELETE requests, so routes that act on a session
+ * cookie use this as their CSRF check.
+ */
+export function isSameOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return false;
+  const allowed = new Set([new URL(request.url).origin]);
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  const proto = request.headers.get("x-forwarded-proto") ?? new URL(request.url).protocol.replace(":", "");
+  if (host) allowed.add(`${proto}://${host}`);
+  if (process.env.NEXT_PUBLIC_APP_URL) allowed.add(new URL(process.env.NEXT_PUBLIC_APP_URL).origin);
+  return allowed.has(origin);
+}
