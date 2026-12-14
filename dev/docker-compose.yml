@@ -1,0 +1,22 @@
+# Local Nextcloud for testing generated apps.
+#
+#   docker compose --env-file ../.env up -d
+#
+# Generated apps go in dev/custom_apps/<appId>, then:
+#   docker compose exec -u www-data nextcloud php occ app:enable <appId>
+services:
+  nextcloud:
+    image: ${SANDBOX_NEXTCLOUD_IMAGE:-nextcloud:stable}
+    ports:
+      - "8080:80"
+    environment:
+      SQLITE_DATABASE: nextcloud
+      NEXTCLOUD_ADMIN_USER: ${SANDBOX_ADMIN_USER:-admin}
+      NEXTCLOUD_ADMIN_PASSWORD: ${SANDBOX_ADMIN_PASSWORD:?set SANDBOX_ADMIN_PASSWORD in .env}
+      NEXTCLOUD_TRUSTED_DOMAINS: localhost
+    volumes:
+      - nextcloud:/var/www/html
+      - ./custom_apps:/var/www/html/custom_apps
+
+volumes:
+  nextcloud:
