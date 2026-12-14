@@ -75,6 +75,15 @@ describe("specToFiles", () => {
     expect(paths).toContain("lib/Migration/Version1023Date20261214120000.php");
   });
 
+  it("writes website and repository when a repository URL is given", () => {
+    const info = specToFiles(leaveRequestsSpec, {
+      ...options,
+      repositoryUrl: "https://github.com/ada/leave_desk.git",
+    }).find((f) => f.path === "appinfo/info.xml")!.contents;
+    expect(info).toContain("<category>organization</category>\n\t<website>https://github.com/ada/leave_desk</website>");
+    expect(info).toContain('<repository type="git">https://github.com/ada/leave_desk.git</repository>');
+  });
+
   it("rejects invalid specs", () => {
     expect(() => specToFiles({ ...leaveRequestsSpec, appId: "Nope" })).toThrow("Invalid app spec");
   });
