@@ -13,6 +13,7 @@ const USAGE = `Usage:
 
 Options:
   --out <dir>            Where to write the app (default: ./out/<appId>)
+  --apps-dir <dir>       Write the app to <dir>/<appId>, e.g. a custom_apps folder
   --spec <file>          Render an existing spec instead of calling OpenAI
   --author "Name <mail>" Author written to info.xml
   --skip-build           Skip npm install and the frontend build
@@ -46,6 +47,7 @@ async function main() {
     allowPositionals: true,
     options: {
       out: { type: "string" },
+      "apps-dir": { type: "string" },
       spec: { type: "string" },
       author: { type: "string" },
       "skip-build": { type: "boolean", default: false },
@@ -85,7 +87,9 @@ async function main() {
     );
   }
 
-  const outDir = resolve(cwd, values.out ?? join("out", spec.appId));
+  const outDir = values.out
+    ? resolve(cwd, values.out)
+    : resolve(cwd, values["apps-dir"] ?? "out", spec.appId);
   const files = specToFiles(spec, { author: parseAuthor(values.author) });
   writeFiles(files, outDir);
   writeFileSync(`${outDir}.spec.json`, JSON.stringify(spec, null, 2) + "\n");
