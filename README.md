@@ -7,7 +7,7 @@ Describe the app you want in plain English, preview it running inside a
 throwaway Nextcloud, then install it into your own Nextcloud with one click.
 
 > Status: early development. This repository currently holds the project
-> foundation; features land over the coming days (see the roadmap below).
+> foundation; the remaining features land step by step (see the build steps below).
 
 ## Why
 
@@ -89,15 +89,15 @@ runtime, not at build time, and fails with a message naming each missing
 variable. Required: `OPENAI_API_KEY`, `FLY_API_TOKEN`,
 `SANDBOX_ADMIN_PASSWORD`, `CONNECTOR_SHARED_SECRET`.
 
-## Roadmap (first week)
+## Build steps
 
-- [x] **Day 1:** monorepo foundation, environment config, docs
-- [ ] **Day 2:** generator: prompt → app spec → Nextcloud app files (PHP + Vue), with validation of `info.xml`
-- [ ] **Day 3:** sandbox: boot Nextcloud on Fly Machines, install the generated app, return a preview URL, auto-expire
-- [ ] **Day 4:** web: prompt UI, live generation progress, file browser and in-browser preview
-- [ ] **Day 5:** connector app: install generated apps into your own Nextcloud
-- [ ] **Day 6:** download as zip, App Store pre-checks, GitHub export
-- [ ] **Day 7:** polish, deploy to Vercel, demo video, write-up
+- [x] **Step 1:** monorepo foundation, environment config, docs
+- [ ] **Step 2:** generator: prompt → app spec → Nextcloud app files (PHP + Vue), with validation of `info.xml`
+- [ ] **Step 3:** sandbox: boot Nextcloud on Fly Machines, install the generated app, return a preview URL, auto-expire
+- [ ] **Step 4:** web: prompt UI, live generation progress, file browser and in-browser preview
+- [ ] **Step 5:** connector app: install generated apps into your own Nextcloud
+- [ ] **Step 6:** download as zip, App Store pre-checks, GitHub export
+- [ ] **Step 7:** polish, deploy to Vercel, demo video, write-up
 
 ## Contributing
 
