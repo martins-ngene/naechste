@@ -11,6 +11,7 @@ import { randomBytes } from "node:crypto";
 import { createTarGz, type ArchiveFile } from "./tar.js";
 
 export { createTarGz, type ArchiveFile } from "./tar.js";
+export { createZip } from "./zip.js";
 
 export interface SandboxOptions {
   /** Fly API token with access to `app` (a deploy token is enough). */
