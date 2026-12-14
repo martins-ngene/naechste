@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\BookClubNotes\Db;
+
+use JsonSerializable;
+use OCP\AppFramework\Db\Entity;
+use OCP\DB\Types;
+
+/**
+ * Meeting, owned by a single user.
+ *
+ * @method string getUserId()
+ * @method void setUserId(string $userId)
+ * @method string|null getTopic()
+ * @method void setTopic(?string $topic)
+ * @method string|null getStartsAt()
+ * @method void setStartsAt(?string $startsAt)
+ * @method int getCreatedAt()
+ * @method void setCreatedAt(int $createdAt)
+ * @method int getUpdatedAt()
+ * @method void setUpdatedAt(int $updatedAt)
+ */
+class Meeting extends Entity implements JsonSerializable {
+	protected $userId = '';
+	protected $topic = null;
+	protected $startsAt = null;
+	protected $createdAt = 0;
+	protected $updatedAt = 0;
+
+	public function __construct() {
+		$this->addType('userId', Types::STRING);
+		$this->addType('topic', Types::STRING);
+		$this->addType('startsAt', Types::STRING);
+		$this->addType('createdAt', Types::BIGINT);
+		$this->addType('updatedAt', Types::BIGINT);
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public function jsonSerialize(): array {
+		return [
+			'id' => $this->id,
+			'topic' => $this->topic,
+			'startsAt' => $this->startsAt,
+			'createdAt' => $this->createdAt,
+			'updatedAt' => $this->updatedAt,
+		];
+	}
+}

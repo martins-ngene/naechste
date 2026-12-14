@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	  xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>leave_desk</id>
+	<name>Leave Desk</name>
+	<summary>Submit leave requests and follow their status.</summary>
+	<description><![CDATA[Employees submit leave requests with dates, a type and a note, and see whether each request is pending, approved or rejected.]]></description>
+	<version>1.0.0</version>
+	<licence>AGPL-3.0-or-later</licence>
+	<author>Nächste</author>
+	<namespace>LeaveDesk</namespace>
+	<category>organization</category>
+	<bugs>https://github.com/martins-ngene/naechste/issues</bugs>
+	<dependencies>
+		<nextcloud min-version="35" max-version="35"/>
+	</dependencies>
+	<navigations>
+		<navigation>
+			<id>leave_desk</id>
+			<name>Leave Desk</name>
+			<route>leave_desk.page.index</route>
+			<icon>app.svg</icon>
+			<type>link</type>
+		</navigation>
+	</navigations>
+</info>

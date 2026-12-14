@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\BookClubNotes\Service;
+
+use InvalidArgumentException;
+use OCA\BookClubNotes\Db\Meeting;
+use OCA\BookClubNotes\Db\MeetingMapper;
+use OCA\BookClubNotes\Exception\NotFoundException;
+use OCA\BookClubNotes\Exception\ValidationException;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use OCP\AppFramework\Utility\ITimeFactory;
+
+class MeetingService {
+	public function __construct(
+		private MeetingMapper $mapper,
+		private ITimeFactory $timeFactory,
+	) {
+	}
+
+	/**
+	 * @return list<Meeting>
+	 */
+	public function findAll(string $userId, int $limit = 200, int $offset = 0): array {
+		return $this->mapper->findAll($userId, $limit, $offset);
+	}
+
+	/**
+	 * @throws NotFoundException
+	 */
+	public function find(int $id, string $userId): Meeting {
+		try {
+			return $this->mapper->find($id, $userId);
+		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+			throw new NotFoundException('Meeting not found');
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $data
+	 * @throws ValidationException
+	 */
+	public function create(array $data, string $userId): Meeting {
+		$entity = new Meeting();
+		$entity->setUserId($userId);
+		$this->apply($entity, $data);
+		$now = $this->timeFactory->getTime();
+		$entity->setCreatedAt($now);
+		$entity->setUpdatedAt($now);
+		return $this->mapper->insert($entity);
+	}
+
+	/**
+	 * @param array<string, mixed> $data
+	 * @throws NotFoundException
+	 * @throws ValidationException
+	 */
+	public function update(int $id, array $data, string $userId): Meeting {
+		$entity = $this->find($id, $userId);
+		$this->apply($entity, $data);
+		$entity->setUpdatedAt($this->timeFactory->getTime());
+		return $this->mapper->update($entity);
+	}
+
+	/**
+	 * @throws NotFoundException
+	 */
+	public function delete(int $id, string $userId): Meeting {
+		$entity = $this->find($id, $userId);
+		$this->mapper->delete($entity);
+		return $entity;
+	}
+
+	/**
+	 * Copies validated values from $data onto $entity. Keys that are not
+	 * present are left unchanged, so the same code handles create and update.
+	 *
+	 * @param array<string, mixed> $data
+	 * @throws ValidationException
+	 */
+	private function apply(Meeting $entity, array $data): void {
+		$errors = [];
+
+		if (array_key_exists('topic', $data)) {
+			try {
+				$entity->setTopic(Validator::string($data['topic'], 255));
+			} catch (InvalidArgumentException $e) {
+				$errors['topic'] = 'Topic ' . $e->getMessage();
+			}
+		}
+		if (array_key_exists('startsAt', $data)) {
+			try {
+				$entity->setStartsAt(Validator::datetime($data['startsAt']));
+			} catch (InvalidArgumentException $e) {
+				$errors['startsAt'] = 'Starts at ' . $e->getMessage();
+			}
+		}
+
+		if (!isset($errors['topic']) && $entity->getTopic() === null) {
+			$errors['topic'] = 'Topic is required';
+		}
+		if (!isset($errors['startsAt']) && $entity->getStartsAt() === null) {
+			$errors['startsAt'] = 'Starts at is required';
+		}
+
+		if ($errors !== []) {
+			throw new ValidationException($errors);
+		}
+	}
+}

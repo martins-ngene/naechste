@@ -1,0 +1,12 @@
+.git
+.gitignore
+.nextcloudignore
+/node_modules
+/src
+/build
+/package.json
+/package-lock.json
+/tsconfig.json
+/vite.config.ts
+/composer.json
+/*.md

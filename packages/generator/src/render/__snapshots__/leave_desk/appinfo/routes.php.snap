@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/**
+ * Page routes serve the Vue frontend. OCS routes are the JSON API used by
+ * the frontend; they live under /ocs/v2.php/apps/leave_desk/api/v1/.
+ */
+return [
+	'routes' => [
+		['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
+	],
+	'ocs' => [
+		['name' => 'leave_request_api#index', 'url' => '/api/v1/leave-request', 'verb' => 'GET'],
+		['name' => 'leave_request_api#show', 'url' => '/api/v1/leave-request/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+		['name' => 'leave_request_api#create', 'url' => '/api/v1/leave-request', 'verb' => 'POST'],
+		['name' => 'leave_request_api#update', 'url' => '/api/v1/leave-request/{id}', 'verb' => 'PUT', 'requirements' => ['id' => '\d+']],
+		['name' => 'leave_request_api#destroy', 'url' => '/api/v1/leave-request/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\d+']],
+	],
+];

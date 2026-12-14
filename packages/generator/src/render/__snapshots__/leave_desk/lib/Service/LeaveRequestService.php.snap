@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\LeaveDesk\Service;
+
+use InvalidArgumentException;
+use OCA\LeaveDesk\Db\LeaveRequest;
+use OCA\LeaveDesk\Db\LeaveRequestMapper;
+use OCA\LeaveDesk\Exception\NotFoundException;
+use OCA\LeaveDesk\Exception\ValidationException;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use OCP\AppFramework\Utility\ITimeFactory;
+
+class LeaveRequestService {
+	public function __construct(
+		private LeaveRequestMapper $mapper,
+		private ITimeFactory $timeFactory,
+	) {
+	}
+
+	/**
+	 * @return list<LeaveRequest>
+	 */
+	public function findAll(string $userId, int $limit = 200, int $offset = 0): array {
+		return $this->mapper->findAll($userId, $limit, $offset);
+	}
+
+	/**
+	 * @throws NotFoundException
+	 */
+	public function find(int $id, string $userId): LeaveRequest {
+		try {
+			return $this->mapper->find($id, $userId);
+		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+			throw new NotFoundException('Leave request not found');
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $data
+	 * @throws ValidationException
+	 */
+	public function create(array $data, string $userId): LeaveRequest {
+		$entity = new LeaveRequest();
+		$entity->setUserId($userId);
+		$this->apply($entity, $data);
+		$now = $this->timeFactory->getTime();
+		$entity->setCreatedAt($now);
+		$entity->setUpdatedAt($now);
+		return $this->mapper->insert($entity);
+	}
+
+	/**
+	 * @param array<string, mixed> $data
+	 * @throws NotFoundException
+	 * @throws ValidationException
+	 */
+	public function update(int $id, array $data, string $userId): LeaveRequest {
+		$entity = $this->find($id, $userId);
+		$this->apply($entity, $data);
+		$entity->setUpdatedAt($this->timeFactory->getTime());
+		return $this->mapper->update($entity);
+	}
+
+	/**
+	 * @throws NotFoundException
+	 */
+	public function delete(int $id, string $userId): LeaveRequest {
+		$entity = $this->find($id, $userId);
+		$this->mapper->delete($entity);
+		return $entity;
+	}
+
+	/**
+	 * Copies validated values from $data onto $entity. Keys that are not
+	 * present are left unchanged, so the same code handles create and update.
+	 *
+	 * @param array<string, mixed> $data
+	 * @throws ValidationException
+	 */
+	private function apply(LeaveRequest $entity, array $data): void {
+		$errors = [];
+
+		if (array_key_exists('startDate', $data)) {
+			try {
+				$entity->setStartDate(Validator::date($data['startDate']));
+			} catch (InvalidArgumentException $e) {
+				$errors['startDate'] = 'Start date ' . $e->getMessage();
+			}
+		}
+		if (array_key_exists('endDate', $data)) {
+			try {
+				$entity->setEndDate(Validator::date($data['endDate']));
+			} catch (InvalidArgumentException $e) {
+				$errors['endDate'] = 'End date ' . $e->getMessage();
+			}
+		}
+		if (array_key_exists('type', $data)) {
+			try {
+				$entity->setType(Validator::enum($data['type'], ['vacation', 'sick', 'other']));
+			} catch (InvalidArgumentException $e) {
+				$errors['type'] = 'Type ' . $e->getMessage();
+			}
+		}
+		if (array_key_exists('note', $data)) {
+			try {
+				$entity->setNote(Validator::string($data['note'], 20000));
+			} catch (InvalidArgumentException $e) {
+				$errors['note'] = 'Note ' . $e->getMessage();
+			}
+		}
+		if (array_key_exists('status', $data)) {
+			try {
+				$entity->setStatus(Validator::enum($data['status'], ['pending', 'approved', 'rejected']));
+			} catch (InvalidArgumentException $e) {
+				$errors['status'] = 'Status ' . $e->getMessage();
+			}
+		}
+
+		if (!isset($errors['startDate']) && $entity->getStartDate() === null) {
+			$errors['startDate'] = 'Start date is required';
+		}
+		if (!isset($errors['endDate']) && $entity->getEndDate() === null) {
+			$errors['endDate'] = 'End date is required';
+		}
+		if (!isset($errors['type']) && $entity->getType() === null) {
+			$errors['type'] = 'Type is required';
+		}
+
+		if ($errors !== []) {
+			throw new ValidationException($errors);
+		}
+	}
+}

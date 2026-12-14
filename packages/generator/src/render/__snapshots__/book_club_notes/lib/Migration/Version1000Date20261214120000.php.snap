@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\BookClubNotes\Migration;
+
+use Closure;
+use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
+use OCP\Migration\IOutput;
+use OCP\Migration\SimpleMigrationStep;
+
+class Version1000Date20261214120000 extends SimpleMigrationStep {
+	/**
+	 * @param Closure(): ISchemaWrapper $schemaClosure
+	 * @param array<string, mixed> $options
+	 */
+	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
+		/** @var ISchemaWrapper $schema */
+		$schema = $schemaClosure();
+
+		if (!$schema->hasTable('book_club_notes_book')) {
+			$table = $schema->createTable('book_club_notes_book');
+			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
+			$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
+			$table->addColumn('title', Types::STRING, ['notnull' => false, 'length' => 255]);
+			$table->addColumn('author', Types::STRING, ['notnull' => false, 'length' => 255]);
+			$table->addColumn('pages', Types::FLOAT, ['notnull' => false]);
+			$table->addColumn('finished', Types::BOOLEAN, ['notnull' => false]);
+			$table->addColumn('started_on', Types::STRING, ['notnull' => false, 'length' => 10]);
+			$table->addColumn('rating', Types::STRING, ['notnull' => false, 'length' => 64]);
+			$table->addColumn('notes', Types::TEXT, ['notnull' => false]);
+			$table->addColumn('created_at', Types::BIGINT, ['notnull' => true]);
+			$table->addColumn('updated_at', Types::BIGINT, ['notnull' => true]);
+			$table->setPrimaryKey(['id']);
+			$table->addIndex(['user_id'], 'book_club_notes_book_uid');
+		}
+
+		if (!$schema->hasTable('book_club_notes_meeting')) {
+			$table = $schema->createTable('book_club_notes_meeting');
+			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
+			$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
+			$table->addColumn('topic', Types::STRING, ['notnull' => false, 'length' => 255]);
+			$table->addColumn('starts_at', Types::STRING, ['notnull' => false, 'length' => 32]);
+			$table->addColumn('created_at', Types::BIGINT, ['notnull' => true]);
+			$table->addColumn('updated_at', Types::BIGINT, ['notnull' => true]);
+			$table->setPrimaryKey(['id']);
+			$table->addIndex(['user_id'], 'book_club_notes_meeting_uid');
+		}
+
+		return $schema;
+	}
+}

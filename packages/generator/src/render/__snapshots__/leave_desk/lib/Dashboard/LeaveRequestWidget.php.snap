@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\LeaveDesk\Dashboard;
+
+use OCA\LeaveDesk\AppInfo\Application;
+use OCA\LeaveDesk\Service\LeaveRequestService;
+use OCP\Dashboard\IAPIWidget;
+use OCP\Dashboard\IAPIWidgetV2;
+use OCP\Dashboard\IIconWidget;
+use OCP\Dashboard\Model\WidgetItem;
+use OCP\Dashboard\Model\WidgetItems;
+use OCP\IURLGenerator;
+
+/**
+ * Lists the user's latest leave requests on the Nextcloud dashboard.
+ */
+class LeaveRequestWidget implements IAPIWidget, IAPIWidgetV2, IIconWidget {
+	public function __construct(
+		private LeaveRequestService $service,
+		private IURLGenerator $urlGenerator,
+	) {
+	}
+
+	public function getId(): string {
+		return Application::APP_ID . '-leave-request';
+	}
+
+	public function getTitle(): string {
+		return 'My leave requests';
+	}
+
+	public function getOrder(): int {
+		return 50;
+	}
+
+	public function getIconClass(): string {
+		return 'icon-' . Application::APP_ID;
+	}
+
+	public function getIconUrl(): string {
+		return $this->urlGenerator->getAbsoluteURL(
+			$this->urlGenerator->imagePath(Application::APP_ID, 'app-dark.svg')
+		);
+	}
+
+	public function getUrl(): ?string {
+		return $this->urlGenerator->linkToRouteAbsolute(Application::APP_ID . '.page.index');
+	}
+
+	public function load(): void {
+	}
+
+	/**
+	 * @return list<WidgetItem>
+	 */
+	public function getItems(string $userId, ?string $since = null, int $limit = 7): array {
+		$link = $this->getUrl() ?? '';
+		$icon = $this->getIconUrl();
+		$items = [];
+		foreach ($this->service->findAll($userId, max(1, min($limit, 30))) as $item) {
+			$title = $this->format($item->getType());
+			$items[] = new WidgetItem(
+				$title !== '' ? $title : 'Leave request #' . $item->getId(),
+				$this->format($item->getStartDate()),
+				$link,
+				$icon,
+				(string)$item->getId(),
+			);
+		}
+		return $items;
+	}
+
+	public function getItemsV2(string $userId, ?string $since = null, int $limit = 7): WidgetItems {
+		return new WidgetItems(
+			$this->getItems($userId, $since, $limit),
+			'No leave requests yet',
+		);
+	}
+
+	private function format(mixed $value): string {
+		if ($value === null) {
+			return '';
+		}
+		if (is_bool($value)) {
+			return $value ? 'Yes' : 'No';
+		}
+		return (string)$value;
+	}
+}

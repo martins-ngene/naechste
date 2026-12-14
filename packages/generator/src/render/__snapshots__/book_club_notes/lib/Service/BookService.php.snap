@@ -1,0 +1,148 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\BookClubNotes\Service;
+
+use InvalidArgumentException;
+use OCA\BookClubNotes\Db\Book;
+use OCA\BookClubNotes\Db\BookMapper;
+use OCA\BookClubNotes\Exception\NotFoundException;
+use OCA\BookClubNotes\Exception\ValidationException;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use OCP\AppFramework\Utility\ITimeFactory;
+
+class BookService {
+	public function __construct(
+		private BookMapper $mapper,
+		private ITimeFactory $timeFactory,
+	) {
+	}
+
+	/**
+	 * @return list<Book>
+	 */
+	public function findAll(string $userId, int $limit = 200, int $offset = 0): array {
+		return $this->mapper->findAll($userId, $limit, $offset);
+	}
+
+	/**
+	 * @throws NotFoundException
+	 */
+	public function find(int $id, string $userId): Book {
+		try {
+			return $this->mapper->find($id, $userId);
+		} catch (DoesNotExistException|MultipleObjectsReturnedException) {
+			throw new NotFoundException('Book not found');
+		}
+	}
+
+	/**
+	 * @param array<string, mixed> $data
+	 * @throws ValidationException
+	 */
+	public function create(array $data, string $userId): Book {
+		$entity = new Book();
+		$entity->setUserId($userId);
+		$this->apply($entity, $data);
+		$now = $this->timeFactory->getTime();
+		$entity->setCreatedAt($now);
+		$entity->setUpdatedAt($now);
+		return $this->mapper->insert($entity);
+	}
+
+	/**
+	 * @param array<string, mixed> $data
+	 * @throws NotFoundException
+	 * @throws ValidationException
+	 */
+	public function update(int $id, array $data, string $userId): Book {
+		$entity = $this->find($id, $userId);
+		$this->apply($entity, $data);
+		$entity->setUpdatedAt($this->timeFactory->getTime());
+		return $this->mapper->update($entity);
+	}
+
+	/**
+	 * @throws NotFoundException
+	 */
+	public function delete(int $id, string $userId): Book {
+		$entity = $this->find($id, $userId);
+		$this->mapper->delete($entity);
+		return $entity;
+	}
+
+	/**
+	 * Copies validated values from $data onto $entity. Keys that are not
+	 * present are left unchanged, so the same code handles create and update.
+	 *
+	 * @param array<string, mixed> $data
+	 * @throws ValidationException
+	 */
+	private function apply(Book $entity, array $data): void {
+		$errors = [];
+
+		if (array_key_exists('title', $data)) {
+			try {
+				$entity->setTitle(Validator::string($data['title'], 255));
+			} catch (InvalidArgumentException $e) {
+				$errors['title'] = 'Title ' . $e->getMessage();
+			}
+		}
+		if (array_key_exists('author', $data)) {
+			try {
+				$entity->setAuthor(Validator::string($data['author'], 255));
+			} catch (InvalidArgumentException $e) {
+				$errors['author'] = 'Author ' . $e->getMessage();
+			}
+		}
+		if (array_key_exists('pages', $data)) {
+			try {
+				$entity->setPages(Validator::number($data['pages']));
+			} catch (InvalidArgumentException $e) {
+				$errors['pages'] = 'Pages ' . $e->getMessage();
+			}
+		}
+		if (array_key_exists('finished', $data)) {
+			try {
+				$entity->setFinished(Validator::boolean($data['finished']));
+			} catch (InvalidArgumentException $e) {
+				$errors['finished'] = 'Finished ' . $e->getMessage();
+			}
+		}
+		if (array_key_exists('startedOn', $data)) {
+			try {
+				$entity->setStartedOn(Validator::date($data['startedOn']));
+			} catch (InvalidArgumentException $e) {
+				$errors['startedOn'] = 'Started on ' . $e->getMessage();
+			}
+		}
+		if (array_key_exists('rating', $data)) {
+			try {
+				$entity->setRating(Validator::enum($data['rating'], ['1', '2', '3', '4', '5']));
+			} catch (InvalidArgumentException $e) {
+				$errors['rating'] = 'Rating ' . $e->getMessage();
+			}
+		}
+		if (array_key_exists('notes', $data)) {
+			try {
+				$entity->setNotes(Validator::string($data['notes'], 20000));
+			} catch (InvalidArgumentException $e) {
+				$errors['notes'] = 'Notes ' . $e->getMessage();
+			}
+		}
+
+		if (!isset($errors['title']) && $entity->getTitle() === null) {
+			$errors['title'] = 'Title is required';
+		}
+
+		if ($errors !== []) {
+			throw new ValidationException($errors);
+		}
+	}
+}
