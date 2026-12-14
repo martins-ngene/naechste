@@ -21,6 +21,7 @@ import {
   xmlEscape,
 } from "../naming.js";
 import type { RenderContext } from "./context.js";
+import { uiSpec } from "./frontend.js";
 
 const HEADER = `<?php
 
@@ -659,21 +660,47 @@ ${required ? "\n" + indent(required, 2) + "\n" : ""}
 /* lib/Controller                                                       */
 /* ------------------------------------------------------------------ */
 
+export function renderUiSpec(spec: AppSpec): string {
+  return `${HEADER}
+namespace OCA\\${appNamespace(spec)}\\AppInfo;
+
+/**
+ * Describes the app's entities and fields for the frontend. The prebuilt
+ * Vue bundle renders its lists, forms and detail views from this data.
+ */
+final class UiSpec {
+	public const JSON = ${phpString(JSON.stringify(uiSpec(spec)))};
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get(): array {
+		return json_decode(self::JSON, true, 512, JSON_THROW_ON_ERROR);
+	}
+}
+`;
+}
+
 export function renderPageController(spec: AppSpec): string {
   const ns = appNamespace(spec);
   return `${HEADER}
 namespace OCA\\${ns}\\Controller;
 
 use OCA\\${ns}\\AppInfo\\Application;
+use OCA\\${ns}\\AppInfo\\UiSpec;
 use OCP\\AppFramework\\Controller;
 use OCP\\AppFramework\\Http\\Attribute\\NoAdminRequired;
 use OCP\\AppFramework\\Http\\Attribute\\NoCSRFRequired;
 use OCP\\AppFramework\\Http\\Attribute\\OpenAPI;
 use OCP\\AppFramework\\Http\\TemplateResponse;
+use OCP\\AppFramework\\Services\\IInitialState;
 use OCP\\IRequest;
 
 class PageController extends Controller {
-	public function __construct(IRequest $request) {
+	public function __construct(
+		IRequest $request,
+		private IInitialState $initialState,
+	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
 
@@ -685,6 +712,7 @@ class PageController extends Controller {
 	#[NoAdminRequired]
 	#[OpenAPI(OpenAPI::SCOPE_IGNORE)]
 	public function index(): TemplateResponse {
+		$this->initialState->provideInitialState('spec', UiSpec::get());
 		return new TemplateResponse(Application::APP_ID, 'main');
 	}
 }
@@ -947,6 +975,6 @@ Util::addStyle(Application::APP_ID, Application::APP_ID . '-main');
 
 ?>
 
-<div id="${spec.appId}"></div>
+<div id="naechste-app" data-app-id="<?php p(Application::APP_ID); ?>"></div>
 `;
 }

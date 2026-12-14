@@ -1,24 +1,10 @@
 import { listFieldsFor, navigationFor, type AppSpec } from "../spec.js";
 import { apiSegment } from "../naming.js";
 import type { RenderContext } from "./context.js";
+import frontendDependencies from "../frontend-dependencies.json" with { type: "json" };
 
 /** Frontend dependency versions, aligned with nextcloud/app_template. */
-export const FRONTEND_DEPENDENCIES = {
-  dependencies: {
-    "@nextcloud/axios": "^2.6.0",
-    "@nextcloud/l10n": "^3.4.1",
-    "@nextcloud/router": "^3.2.0",
-    "@nextcloud/vue": "^9.15.0",
-    vue: "^3.5.47",
-  },
-  devDependencies: {
-    "@nextcloud/browserslist-config": "^3.1.2",
-    "@nextcloud/vite-config": "^2.5.4",
-    "@vue/tsconfig": "^0.9.1",
-    typescript: "^5.9.3",
-    vite: "^7.3.2",
-  },
-} as const;
+export const FRONTEND_DEPENDENCIES = frontendDependencies;
 
 export function renderPackageJson(spec: AppSpec, ctx: RenderContext): string {
   // @nextcloud/vite-config names the bundle after the package: js/<appId>-main.mjs
@@ -40,43 +26,29 @@ export function renderPackageJson(spec: AppSpec, ctx: RenderContext): string {
   return JSON.stringify(pkg, null, 2) + "\n";
 }
 
-/** src/spec.ts: the data the generic Vue components render. */
-export function renderFrontendSpec(spec: AppSpec): string {
-  const entities = spec.entities.map((entity) => ({
-    name: entity.name,
-    label: entity.label,
-    labelPlural: entity.labelPlural,
-    path: apiSegment(entity),
-    titleField: entity.titleField,
-    listFields: listFieldsFor(entity),
-    views: entity.views,
-    fields: entity.fields.map((f) => ({
-      name: f.name,
-      label: f.label,
-      type: f.type,
-      required: f.required,
-      ...(f.options ? { options: f.options } : {}),
-      ...(f.description ? { description: f.description } : {}),
+/** The data the generic Vue components render, passed as initial state. */
+export function uiSpec(spec: AppSpec) {
+  return {
+    appName: spec.name,
+    entities: spec.entities.map((entity) => ({
+      name: entity.name,
+      label: entity.label,
+      labelPlural: entity.labelPlural,
+      path: apiSegment(entity),
+      titleField: entity.titleField,
+      listFields: listFieldsFor(entity),
+      views: entity.views,
+      fields: entity.fields.map((f) => ({
+        name: f.name,
+        label: f.label,
+        type: f.type,
+        required: f.required,
+        ...(f.options ? { options: f.options } : {}),
+        ...(f.description ? { description: f.description } : {}),
+      })),
     })),
-  }));
-  const json = (value: unknown) =>
-    JSON.stringify(value, null, "\t");
-  return `/**
- * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * Generated from the app spec. The components in src/components render
- * whatever is described here.
- */
-import type { EntityMeta, NavigationMeta } from './types'
-
-export const APP_ID = ${JSON.stringify(spec.appId)}
-
-export const APP_NAME = ${JSON.stringify(spec.name)}
-
-export const ENTITIES: EntityMeta[] = ${json(entities)}
-
-export const NAVIGATION: NavigationMeta[] = ${json(navigationFor(spec))}
-`;
+    navigation: navigationFor(spec),
+  };
 }
 
 export function renderComposerJson(spec: AppSpec, namespace: string): string {
