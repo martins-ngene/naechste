@@ -9,7 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --filter web dev",
+    "dev": "pnpm --filter @naechste/generator build && pnpm --filter web dev",
     "build": "pnpm -r --workspace-concurrency=1 build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
