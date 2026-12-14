@@ -12,6 +12,7 @@
     "dev": "pnpm --filter web dev",
     "build": "pnpm -r --workspace-concurrency=1 build",
     "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
   }
 }
