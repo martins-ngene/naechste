@@ -1,0 +1,53 @@
+# Leave Desk
+
+Submit leave requests and follow their status.
+
+Employees submit leave requests with dates, a type and a note, and see whether each request is pending, approved or rejected.
+
+Supports Nextcloud 35.
+
+## Install
+
+Build the frontend, then copy the app into your Nextcloud's `custom_apps` folder:
+
+```bash
+npm ci
+npm run build
+cp -r . /path/to/nextcloud/custom_apps/leave_desk
+sudo -u www-data php occ app:enable leave_desk
+```
+
+## API
+
+All endpoints need a logged-in user (session or app password) and the
+`OCS-APIRequest: true` header. Add `Accept: application/json` to get JSON.
+
+### Leave requests
+
+Stored in `oc_leave_desk_leave_request`, one row per record, owned by the user who created it.
+
+| Field | Label | Type | Required |
+| --- | --- | --- | --- |
+| `startDate` | Start date | date | yes |
+| `endDate` | End date | date | yes |
+| `type` | Type | enum (vacation, sick, other) | yes |
+| `note` | Note | text | no |
+| `status` | Status | enum (pending, approved, rejected) | no |
+
+| Method | Path | Body |
+| --- | --- | --- |
+| GET | `/ocs/v2.php/apps/leave_desk/api/v1/leave-request` | |
+| GET | `/ocs/v2.php/apps/leave_desk/api/v1/leave-request/{id}` | |
+| POST | `/ocs/v2.php/apps/leave_desk/api/v1/leave-request` | `{ "data": { ...fields } }` |
+| PUT | `/ocs/v2.php/apps/leave_desk/api/v1/leave-request/{id}` | `{ "data": { ...fields } }` |
+| DELETE | `/ocs/v2.php/apps/leave_desk/api/v1/leave-request/{id}` | |
+
+## Development
+
+- `lib/` holds the PHP backend: entities and mappers in `Db/`, validation in `Service/`, the JSON API in `Controller/`.
+- `src/` holds the Vue 3 frontend built with `@nextcloud/vue`. `src/spec.ts` describes the data; the components in `src/components` render it.
+- `npm run watch` rebuilds the frontend on change.
+
+## License
+
+AGPL-3.0-or-later. Generated with [Nächste](https://github.com/martins-ngene/naechste).

@@ -1,0 +1,13 @@
+{
+	"name": "nextcloud/leave_desk",
+	"description": "Submit leave requests and follow their status.",
+	"license": "AGPL-3.0-or-later",
+	"autoload": {
+		"psr-4": {
+			"OCA\\LeaveDesk\\": "lib/"
+		}
+	},
+	"require": {
+		"php": ">=8.2"
+	}
+}

@@ -1,0 +1,123 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Generated from the app spec. The components in src/components render
+ * whatever is described here.
+ */
+import type { EntityMeta, NavigationMeta } from './types'
+
+export const APP_ID = "book_club_notes"
+
+export const APP_NAME = "Book Club Notes"
+
+export const ENTITIES: EntityMeta[] = [
+	{
+		"name": "Book",
+		"label": "Book",
+		"labelPlural": "Books",
+		"path": "book",
+		"titleField": "title",
+		"listFields": [
+			"title",
+			"author",
+			"pages"
+		],
+		"views": [
+			"list",
+			"form",
+			"detail"
+		],
+		"fields": [
+			{
+				"name": "title",
+				"label": "Title",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "author",
+				"label": "Author",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "pages",
+				"label": "Pages",
+				"type": "number",
+				"required": false
+			},
+			{
+				"name": "finished",
+				"label": "Finished",
+				"type": "boolean",
+				"required": false
+			},
+			{
+				"name": "startedOn",
+				"label": "Started on",
+				"type": "date",
+				"required": false
+			},
+			{
+				"name": "rating",
+				"label": "Rating",
+				"type": "enum",
+				"required": false,
+				"options": [
+					"1",
+					"2",
+					"3",
+					"4",
+					"5"
+				]
+			},
+			{
+				"name": "notes",
+				"label": "Notes",
+				"type": "text",
+				"required": false,
+				"description": "What you'd tell the club about it"
+			}
+		]
+	},
+	{
+		"name": "Meeting",
+		"label": "Meeting",
+		"labelPlural": "Meetings",
+		"path": "meeting",
+		"titleField": "topic",
+		"listFields": [
+			"topic",
+			"startsAt"
+		],
+		"views": [
+			"list",
+			"form"
+		],
+		"fields": [
+			{
+				"name": "topic",
+				"label": "Topic",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "startsAt",
+				"label": "Starts at",
+				"type": "datetime",
+				"required": true
+			}
+		]
+	}
+]
+
+export const NAVIGATION: NavigationMeta[] = [
+	{
+		"entity": "Book",
+		"label": "Reading log"
+	},
+	{
+		"entity": "Meeting",
+		"label": "Meetings"
+	}
+]

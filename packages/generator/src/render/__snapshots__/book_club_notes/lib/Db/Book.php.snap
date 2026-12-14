@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\BookClubNotes\Db;
+
+use JsonSerializable;
+use OCP\AppFramework\Db\Entity;
+use OCP\DB\Types;
+
+/**
+ * Book, owned by a single user.
+ *
+ * @method string getUserId()
+ * @method void setUserId(string $userId)
+ * @method string|null getTitle()
+ * @method void setTitle(?string $title)
+ * @method string|null getAuthor()
+ * @method void setAuthor(?string $author)
+ * @method float|null getPages()
+ * @method void setPages(?float $pages)
+ * @method bool|null getFinished()
+ * @method void setFinished(?bool $finished)
+ * @method string|null getStartedOn()
+ * @method void setStartedOn(?string $startedOn)
+ * @method string|null getRating()
+ * @method void setRating(?string $rating)
+ * @method string|null getNotes()
+ * @method void setNotes(?string $notes)
+ * @method int getCreatedAt()
+ * @method void setCreatedAt(int $createdAt)
+ * @method int getUpdatedAt()
+ * @method void setUpdatedAt(int $updatedAt)
+ */
+class Book extends Entity implements JsonSerializable {
+	protected $userId = '';
+	protected $title = null;
+	protected $author = null;
+	protected $pages = null;
+	protected $finished = null;
+	protected $startedOn = null;
+	protected $rating = null;
+	protected $notes = null;
+	protected $createdAt = 0;
+	protected $updatedAt = 0;
+
+	public function __construct() {
+		$this->addType('userId', Types::STRING);
+		$this->addType('title', Types::STRING);
+		$this->addType('author', Types::STRING);
+		$this->addType('pages', Types::FLOAT);
+		$this->addType('finished', Types::BOOLEAN);
+		$this->addType('startedOn', Types::STRING);
+		$this->addType('rating', Types::STRING);
+		$this->addType('notes', Types::STRING);
+		$this->addType('createdAt', Types::BIGINT);
+		$this->addType('updatedAt', Types::BIGINT);
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public function jsonSerialize(): array {
+		return [
+			'id' => $this->id,
+			'title' => $this->title,
+			'author' => $this->author,
+			'pages' => $this->pages,
+			'finished' => $this->finished,
+			'startedOn' => $this->startedOn,
+			'rating' => $this->rating,
+			'notes' => $this->notes,
+			'createdAt' => $this->createdAt,
+			'updatedAt' => $this->updatedAt,
+		];
+	}
+}

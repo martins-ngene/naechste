@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	  xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>book_club_notes</id>
+	<name>Book Club Notes</name>
+	<summary>Track the books you read and the club meetings you attend.</summary>
+	<description><![CDATA[Keep a reading log with ratings and notes, and plan club meetings.]]></description>
+	<version>1.0.0</version>
+	<licence>AGPL-3.0-or-later</licence>
+	<author>Nächste</author>
+	<namespace>BookClubNotes</namespace>
+	<category>social</category>
+	<bugs>https://github.com/martins-ngene/naechste/issues</bugs>
+	<dependencies>
+		<nextcloud min-version="35" max-version="35"/>
+	</dependencies>
+	<navigations>
+		<navigation>
+			<id>book_club_notes</id>
+			<name>Book Club Notes</name>
+			<route>book_club_notes.page.index</route>
+			<icon>app.svg</icon>
+			<type>link</type>
+		</navigation>
+	</navigations>
+</info>

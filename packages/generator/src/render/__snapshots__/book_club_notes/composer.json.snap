@@ -1,0 +1,13 @@
+{
+	"name": "nextcloud/book_club_notes",
+	"description": "Track the books you read and the club meetings you attend.",
+	"license": "AGPL-3.0-or-later",
+	"autoload": {
+		"psr-4": {
+			"OCA\\BookClubNotes\\": "lib/"
+		}
+	},
+	"require": {
+		"php": ">=8.2"
+	}
+}

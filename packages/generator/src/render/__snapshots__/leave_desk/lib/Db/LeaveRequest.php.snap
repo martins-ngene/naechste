@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\LeaveDesk\Db;
+
+use JsonSerializable;
+use OCP\AppFramework\Db\Entity;
+use OCP\DB\Types;
+
+/**
+ * Leave request, owned by a single user.
+ *
+ * @method string getUserId()
+ * @method void setUserId(string $userId)
+ * @method string|null getStartDate()
+ * @method void setStartDate(?string $startDate)
+ * @method string|null getEndDate()
+ * @method void setEndDate(?string $endDate)
+ * @method string|null getType()
+ * @method void setType(?string $type)
+ * @method string|null getNote()
+ * @method void setNote(?string $note)
+ * @method string|null getStatus()
+ * @method void setStatus(?string $status)
+ * @method int getCreatedAt()
+ * @method void setCreatedAt(int $createdAt)
+ * @method int getUpdatedAt()
+ * @method void setUpdatedAt(int $updatedAt)
+ */
+class LeaveRequest extends Entity implements JsonSerializable {
+	protected $userId = '';
+	protected $startDate = null;
+	protected $endDate = null;
+	protected $type = null;
+	protected $note = null;
+	protected $status = null;
+	protected $createdAt = 0;
+	protected $updatedAt = 0;
+
+	public function __construct() {
+		$this->addType('userId', Types::STRING);
+		$this->addType('startDate', Types::STRING);
+		$this->addType('endDate', Types::STRING);
+		$this->addType('type', Types::STRING);
+		$this->addType('note', Types::STRING);
+		$this->addType('status', Types::STRING);
+		$this->addType('createdAt', Types::BIGINT);
+		$this->addType('updatedAt', Types::BIGINT);
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public function jsonSerialize(): array {
+		return [
+			'id' => $this->id,
+			'startDate' => $this->startDate,
+			'endDate' => $this->endDate,
+			'type' => $this->type,
+			'note' => $this->note,
+			'status' => $this->status,
+			'createdAt' => $this->createdAt,
+			'updatedAt' => $this->updatedAt,
+		];
+	}
+}

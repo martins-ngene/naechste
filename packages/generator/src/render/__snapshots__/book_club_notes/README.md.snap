@@ -1,0 +1,72 @@
+# Book Club Notes
+
+Track the books you read and the club meetings you attend.
+
+Keep a reading log with ratings and notes, and plan club meetings.
+
+Supports Nextcloud 35.
+
+## Install
+
+Build the frontend, then copy the app into your Nextcloud's `custom_apps` folder:
+
+```bash
+npm ci
+npm run build
+cp -r . /path/to/nextcloud/custom_apps/book_club_notes
+sudo -u www-data php occ app:enable book_club_notes
+```
+
+## API
+
+All endpoints need a logged-in user (session or app password) and the
+`OCS-APIRequest: true` header. Add `Accept: application/json` to get JSON.
+
+### Books
+
+Stored in `oc_book_club_notes_book`, one row per record, owned by the user who created it.
+
+| Field | Label | Type | Required |
+| --- | --- | --- | --- |
+| `title` | Title | string | yes |
+| `author` | Author | string | no |
+| `pages` | Pages | number | no |
+| `finished` | Finished | boolean | no |
+| `startedOn` | Started on | date | no |
+| `rating` | Rating | enum (1, 2, 3, 4, 5) | no |
+| `notes` | Notes | text | no |
+
+| Method | Path | Body |
+| --- | --- | --- |
+| GET | `/ocs/v2.php/apps/book_club_notes/api/v1/book` | |
+| GET | `/ocs/v2.php/apps/book_club_notes/api/v1/book/{id}` | |
+| POST | `/ocs/v2.php/apps/book_club_notes/api/v1/book` | `{ "data": { ...fields } }` |
+| PUT | `/ocs/v2.php/apps/book_club_notes/api/v1/book/{id}` | `{ "data": { ...fields } }` |
+| DELETE | `/ocs/v2.php/apps/book_club_notes/api/v1/book/{id}` | |
+
+### Meetings
+
+Stored in `oc_book_club_notes_meeting`, one row per record, owned by the user who created it.
+
+| Field | Label | Type | Required |
+| --- | --- | --- | --- |
+| `topic` | Topic | string | yes |
+| `startsAt` | Starts at | datetime | yes |
+
+| Method | Path | Body |
+| --- | --- | --- |
+| GET | `/ocs/v2.php/apps/book_club_notes/api/v1/meeting` | |
+| GET | `/ocs/v2.php/apps/book_club_notes/api/v1/meeting/{id}` | |
+| POST | `/ocs/v2.php/apps/book_club_notes/api/v1/meeting` | `{ "data": { ...fields } }` |
+| PUT | `/ocs/v2.php/apps/book_club_notes/api/v1/meeting/{id}` | `{ "data": { ...fields } }` |
+| DELETE | `/ocs/v2.php/apps/book_club_notes/api/v1/meeting/{id}` | |
+
+## Development
+
+- `lib/` holds the PHP backend: entities and mappers in `Db/`, validation in `Service/`, the JSON API in `Controller/`.
+- `src/` holds the Vue 3 frontend built with `@nextcloud/vue`. `src/spec.ts` describes the data; the components in `src/components` render it.
+- `npm run watch` rebuilds the frontend on change.
+
+## License
+
+AGPL-3.0-or-later. Generated with [Nächste](https://github.com/martins-ngene/naechste).

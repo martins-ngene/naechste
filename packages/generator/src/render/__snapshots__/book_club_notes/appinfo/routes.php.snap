@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+/**
+ * Page routes serve the Vue frontend. OCS routes are the JSON API used by
+ * the frontend; they live under /ocs/v2.php/apps/book_club_notes/api/v1/.
+ */
+return [
+	'routes' => [
+		['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
+	],
+	'ocs' => [
+		['name' => 'book_api#index', 'url' => '/api/v1/book', 'verb' => 'GET'],
+		['name' => 'book_api#show', 'url' => '/api/v1/book/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+		['name' => 'book_api#create', 'url' => '/api/v1/book', 'verb' => 'POST'],
+		['name' => 'book_api#update', 'url' => '/api/v1/book/{id}', 'verb' => 'PUT', 'requirements' => ['id' => '\d+']],
+		['name' => 'book_api#destroy', 'url' => '/api/v1/book/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\d+']],
+		['name' => 'meeting_api#index', 'url' => '/api/v1/meeting', 'verb' => 'GET'],
+		['name' => 'meeting_api#show', 'url' => '/api/v1/meeting/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\d+']],
+		['name' => 'meeting_api#create', 'url' => '/api/v1/meeting', 'verb' => 'POST'],
+		['name' => 'meeting_api#update', 'url' => '/api/v1/meeting/{id}', 'verb' => 'PUT', 'requirements' => ['id' => '\d+']],
+		['name' => 'meeting_api#destroy', 'url' => '/api/v1/meeting/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\d+']],
+	],
+];
