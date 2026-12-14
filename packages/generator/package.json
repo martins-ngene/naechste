@@ -21,9 +21,11 @@
     "build": "node scripts/embed-static.mjs && tsc -p tsconfig.json",
     "lint": "node scripts/embed-static.mjs && tsc --noEmit -p tsconfig.json",
     "typecheck": "node scripts/embed-static.mjs && tsc --noEmit -p tsconfig.json",
-    "test": "node scripts/embed-static.mjs && vitest run",
+    "test": "node scripts/embed-static.mjs && node scripts/build-frontend.mjs --check && vitest run",
     "embed": "node scripts/embed-static.mjs",
-    "gen": "pnpm run build >/dev/null && node dist/cli.js"
+    "gen": "pnpm run build >/dev/null && node dist/cli.js",
+    "build:frontend": "node scripts/build-frontend.mjs && node scripts/embed-static.mjs",
+    "check:frontend": "node scripts/build-frontend.mjs --check"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

@@ -1,12 +1,8 @@
-import { STATIC_FILES } from "../static.generated.js";
+import { PREBUILT_FILES, STATIC_FILES } from "../static.generated.js";
 import { appNamespace } from "../naming.js";
 import { parseAppSpec, type AppSpecInput } from "../spec.js";
 import { resolveContext, type RenderOptions } from "./context.js";
-import {
-  renderComposerJson,
-  renderFrontendSpec,
-  renderPackageJson,
-} from "./frontend.js";
+import { renderComposerJson, renderPackageJson } from "./frontend.js";
 import {
   migrationClass,
   renderApiController,
@@ -20,6 +16,7 @@ import {
   renderRoutes,
   renderService,
   renderTemplate,
+  renderUiSpec,
   renderValidationException,
   renderValidator,
   renderWidget,
@@ -32,6 +29,9 @@ import {
   serviceClass,
   widgetClass,
 } from "../naming.js";
+
+/** Package name the prebuilt bundle was built under (see scripts/build-frontend.mjs). */
+const PREBUILT_APP_NAME = "naechste_app";
 
 export interface GeneratedFile {
   path: string;
@@ -54,6 +54,7 @@ export function specToFiles(
   files["appinfo/info.xml"] = renderInfoXml(spec, ctx);
   files["appinfo/routes.php"] = renderRoutes(spec);
   files["lib/AppInfo/Application.php"] = renderApplication(spec);
+  files["lib/AppInfo/UiSpec.php"] = renderUiSpec(spec);
   files["lib/Controller/PageController.php"] = renderPageController(spec);
   files["lib/Exception/NotFoundException.php"] = renderNotFoundException(spec);
   files["lib/Exception/ValidationException.php"] = renderValidationException(spec);
@@ -73,7 +74,10 @@ export function specToFiles(
   }
 
   files["templates/main.php"] = renderTemplate(spec);
-  files["src/spec.ts"] = renderFrontendSpec(spec);
+  // The prebuilt frontend bundle, so the app runs without an npm build.
+  for (const [path, contents] of Object.entries(PREBUILT_FILES)) {
+    files[path.replace("__APP_ID__", spec.appId)] = contents.replaceAll(PREBUILT_APP_NAME, spec.appId);
+  }
   files["package.json"] = renderPackageJson(spec, ctx);
   files["composer.json"] = renderComposerJson(spec, ns);
   files["README.md"] = renderReadme(spec, ctx);
