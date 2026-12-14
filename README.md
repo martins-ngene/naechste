@@ -81,6 +81,44 @@ Open http://localhost:3000.
 | `pnpm build` | Builds every package and the web app. |
 | `pnpm lint` | Lints every workspace. |
 | `pnpm typecheck` | Type-checks every workspace. |
+| `pnpm test` | Runs the unit and snapshot tests. |
+| `pnpm --filter @naechste/generator gen "<prompt>" --out ./out/<appId>` | Generates an app from a sentence and validates it. |
+
+### How generation works
+
+The language model never writes code. It writes an **app spec**: a small,
+validated JSON description of the app (entities, typed fields, views, an
+optional dashboard widget). Deterministic templates then turn that spec into
+the app: `info.xml`, routes, entities and mappers, a migration, a service with
+input validation, OCS API controllers scoped to the logged-in user, a Vue 3
+frontend built with `@nextcloud/vue`, the icon, a README and the license.
+
+Because every line of PHP comes from a reviewed template, the output always
+has the same structure, passes `php -l` and Nextcloud's `info.xsd`, and
+cannot contain code the model made up. Each generated app is checked before
+it is returned:
+
+- spec rules (app id, reserved names, table names, reachable views)
+- `info.xml` against Nextcloud's App Store schema
+- `php -l` on every PHP file (local PHP, or the `php:8.3-cli` Docker image)
+- a full frontend build
+
+Generated apps target Nextcloud 35 (the current stable release).
+
+### Try a generated app locally
+
+`dev/docker-compose.yml` runs Nextcloud with a `custom_apps` folder you can
+drop generated apps into. `--apps-dir` writes the app to a folder named after
+its app id, which Nextcloud requires:
+
+```bash
+pnpm --filter @naechste/generator gen "A leave request app where employees submit requests with start date, end date, type (vacation/sick/other) and a note, and see their status" --apps-dir ./dev/custom_apps
+cd dev && docker compose --env-file ../.env up -d
+docker compose --env-file ../.env exec -u www-data nextcloud php occ app:enable <appId>
+```
+
+Then open http://localhost:8080 and log in with `SANDBOX_ADMIN_USER` and
+`SANDBOX_ADMIN_PASSWORD` from `.env`.
 
 ### Environment
 
@@ -92,7 +130,7 @@ variable. Required: `OPENAI_API_KEY`, `FLY_API_TOKEN`,
 ## Build steps
 
 - [x] **Step 1:** monorepo foundation, environment config, docs
-- [ ] **Step 2:** generator: prompt → app spec → Nextcloud app files (PHP + Vue), with validation of `info.xml`
+- [x] **Step 2:** generator: prompt → app spec → Nextcloud app files (PHP + Vue), validated with `php -l`, `info.xsd` and a frontend build; `POST /api/generate`
 - [ ] **Step 3:** sandbox: boot Nextcloud on Fly Machines, install the generated app, return a preview URL, auto-expire
 - [ ] **Step 4:** web: prompt UI, live generation progress, file browser and in-browser preview
 - [ ] **Step 5:** connector app: install generated apps into your own Nextcloud
