@@ -14,4 +14,4 @@ Util::addStyle(Application::APP_ID, Application::APP_ID . '-main');
 
 ?>
 
-<div id="leave_desk"></div>
+<div id="naechste-app" data-app-id="<?php p(Application::APP_ID); ?>"></div>

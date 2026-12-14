@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\BookClubNotes\AppInfo;
+
+/**
+ * Describes the app's entities and fields for the frontend. The prebuilt
+ * Vue bundle renders its lists, forms and detail views from this data.
+ */
+final class UiSpec {
+	public const JSON = '{"appName":"Book Club Notes","entities":[{"name":"Book","label":"Book","labelPlural":"Books","path":"book","titleField":"title","listFields":["title","author","pages"],"views":["list","form","detail"],"fields":[{"name":"title","label":"Title","type":"string","required":true},{"name":"author","label":"Author","type":"string","required":false},{"name":"pages","label":"Pages","type":"number","required":false},{"name":"finished","label":"Finished","type":"boolean","required":false},{"name":"startedOn","label":"Started on","type":"date","required":false},{"name":"rating","label":"Rating","type":"enum","required":false,"options":["1","2","3","4","5"]},{"name":"notes","label":"Notes","type":"text","required":false,"description":"What you\'d tell the club about it"}]},{"name":"Meeting","label":"Meeting","labelPlural":"Meetings","path":"meeting","titleField":"topic","listFields":["topic","startsAt"],"views":["list","form"],"fields":[{"name":"topic","label":"Topic","type":"string","required":true},{"name":"startsAt","label":"Starts at","type":"datetime","required":true}]}],"navigation":[{"entity":"Book","label":"Reading log"},{"entity":"Meeting","label":"Meetings"}]}';
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get(): array {
+		return json_decode(self::JSON, true, 512, JSON_THROW_ON_ERROR);
+	}
+}

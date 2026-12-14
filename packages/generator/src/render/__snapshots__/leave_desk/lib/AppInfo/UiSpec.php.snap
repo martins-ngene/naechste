@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\LeaveDesk\AppInfo;
+
+/**
+ * Describes the app's entities and fields for the frontend. The prebuilt
+ * Vue bundle renders its lists, forms and detail views from this data.
+ */
+final class UiSpec {
+	public const JSON = '{"appName":"Leave Desk","entities":[{"name":"LeaveRequest","label":"Leave request","labelPlural":"Leave requests","path":"leave-request","titleField":"type","listFields":["type","startDate","endDate","status"],"views":["list","form","detail"],"fields":[{"name":"startDate","label":"Start date","type":"date","required":true},{"name":"endDate","label":"End date","type":"date","required":true},{"name":"type","label":"Type","type":"enum","required":true,"options":["vacation","sick","other"]},{"name":"note","label":"Note","type":"text","required":false},{"name":"status","label":"Status","type":"enum","required":false,"options":["pending","approved","rejected"]}]}],"navigation":[{"entity":"LeaveRequest","label":"Leave requests"}]}';
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	public static function get(): array {
+		return json_decode(self::JSON, true, 512, JSON_THROW_ON_ERROR);
+	}
+}

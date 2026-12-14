@@ -41,11 +41,10 @@ Supports Nextcloud ${ctx.nextcloud.min === ctx.nextcloud.max ? ctx.nextcloud.min
 
 ## Install
 
-Build the frontend, then copy the app into your Nextcloud's \`custom_apps\` folder:
+The frontend is already built (\`js/\`, \`css/\`). Copy the app into your
+Nextcloud's \`custom_apps\` folder and enable it:
 
 \`\`\`bash
-npm ci
-npm run build
 cp -r . /path/to/nextcloud/custom_apps/${spec.appId}
 sudo -u www-data php occ app:enable ${spec.appId}
 \`\`\`
@@ -59,8 +58,8 @@ ${entities}
 ## Development
 
 - \`lib/\` holds the PHP backend: entities and mappers in \`Db/\`, validation in \`Service/\`, the JSON API in \`Controller/\`.
-- \`src/\` holds the Vue 3 frontend built with \`@nextcloud/vue\`. \`src/spec.ts\` describes the data; the components in \`src/components\` render it.
-- \`npm run watch\` rebuilds the frontend on change.
+- \`src/\` holds the Vue 3 frontend built with \`@nextcloud/vue\`. It renders the entities and fields described in \`lib/AppInfo/UiSpec.php\`, which the page passes to it as initial state.
+- To change the frontend, run \`npm ci\`, then \`npm run build\` (or \`npm run watch\`).
 
 ## License
 

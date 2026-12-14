@@ -3,6 +3,6 @@
  */
 import { createApp } from 'vue'
 import App from './App.vue'
-import { APP_ID } from './spec'
+import { ROOT } from './spec'
 
-createApp(App).mount(`#${APP_ID}`)
+createApp(App).mount(ROOT)
