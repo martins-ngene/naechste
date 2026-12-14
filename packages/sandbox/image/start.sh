@@ -17,8 +17,9 @@ export NAECHSTE_COOKIE_DOMAIN="${NAECHSTE_PUBLIC_HOST%%:*}"
 APP_ARCHIVE=/naechste/app.tar.gz
 
 # Stop the machine when the TTL is reached; with auto_destroy, Fly then
-# deletes it. Apache runs as PID 1 after the exec below.
-( sleep $((TTL_MINUTES * 60)); log "TTL of ${TTL_MINUTES} minutes reached, shutting down"; kill -TERM 1 ) &
+# deletes it. Apache takes over this shell's PID ($$) with the exec below.
+MAIN_PID=$$
+( sleep $((TTL_MINUTES * 60)); log "TTL of ${TTL_MINUTES} minutes reached, shutting down"; kill -TERM "$MAIN_PID" ) &
 
 log "configuring"
 # Secrets baked into the image are shared by every preview; replace them.
