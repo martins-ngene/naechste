@@ -46,6 +46,19 @@ describe.each([
 });
 
 describe("specToFiles", () => {
+  it("adds new columns to an existing table when an installed app is changed", () => {
+    const entity = leaveRequestsSpec.entities[0]!;
+    const changed = {
+      ...leaveRequestsSpec,
+      entities: [{ ...entity, fields: [...entity.fields, { name: "dueDate", label: "Due date", type: "date" as const }] }],
+    };
+    const migration = specToFiles(changed, options).find((f) => f.path.startsWith("lib/Migration/"))!.contents;
+    const update = migration.slice(migration.indexOf("} else {"));
+    expect(update).toContain("$schema->getTable('leave_desk_leave_request')");
+    expect(update).toContain("if (!$table->hasColumn('due_date')) {");
+    expect(update).toContain("$table->addColumn('due_date', Types::STRING, ['notnull' => false, 'length' => 10]);");
+  });
+
   it("only renders a dashboard widget when the spec asks for one", () => {
     const withWidget = specToFiles(leaveRequestsSpec, options).map((f) => f.path);
     const without = specToFiles(bookClubSpec, options).map((f) => f.path);
