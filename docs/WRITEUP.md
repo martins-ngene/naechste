@@ -22,7 +22,10 @@ You describe the app in a sentence. Nächste:
    PHP backend, OCS API, migration, and a prebuilt Vue 3 frontend;
 3. shows the app instantly in the browser, and runs the real app in a
    throwaway Nextcloud on Fly.io when you want to click through it;
-4. lets you download it, push it to a new GitHub repository, or install it
+4. takes changes in plain words (“add a due date field”): the model
+   updates the spec, the templates render the app again, and the app id
+   stays the same so a reinstall updates it in place;
+5. lets you download it, push it to a new GitHub repository, or install it
    into your own Nextcloud through a small connector app.
 
 Demo: _link_
