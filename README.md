@@ -1,5 +1,7 @@
 # Nächste
 
+[![CI](https://github.com/martins-ngene/naechste/actions/workflows/ci.yml/badge.svg)](https://github.com/martins-ngene/naechste/actions/workflows/ci.yml)
+
 **Build Nextcloud apps from a sentence.**
 
 Nächste ("next" in German) is an open-source app builder for Nextcloud.
@@ -99,9 +101,15 @@ The home page is the whole product:
    *Files* is a read-only browser of every generated file. *Spec* lets you
    edit the spec and render again without calling the model. *App Store
    checks* lists what publishing still needs.
-3. **Run it for real** with **Start a Nextcloud preview** (see below), which
+3. **Change it in words.** Type a change such as “add a due date field”
+   under **Change this app**. The model gets the current spec and the
+   request and returns the updated spec; the app id never changes, so
+   installing again updates the app you already installed. Send
+   `{ "spec": …, "instruction": "…" }` to `POST /api/generate` or
+   `/api/generate/stream` to do the same through the API.
+4. **Run it for real** with **Start a Nextcloud preview** (see below), which
    opens the actual PHP and Vue app in a throwaway Nextcloud in a new tab.
-4. **Ship it:** download it, export it to GitHub, or install it into your own
+5. **Ship it:** download it, export it to GitHub, or install it into your own
    Nextcloud through the connector. **Publishing details** (author, email,
    repository, version) are written into `info.xml` first.
 
@@ -250,12 +258,15 @@ key. `SANDBOX_ADMIN_PASSWORD` is only used by the local Docker Compose setup.
 - [x] **Step 4:** web: prompt UI, live generation progress, file browser and in-browser preview; `POST /api/generate/stream`
 - [x] **Step 5:** connector app: install generated apps into your own Nextcloud
 - [x] **Step 6:** download as zip or tar.gz, App Store pre-checks, GitHub export; `POST /api/download`, `/api/github/*`
-- [ ] **Step 7:** polish, deploy to Vercel, demo video, write-up (Vercel config and write-up draft in `docs/WRITEUP.md` done)
+- [ ] **Step 7:** polish, deploy to Vercel, demo video, write-up. Done so far: chat edits (“add a due date field”), CI on every push, connector unit tests, Vercel config, contributing guide, security policy and a write-up draft in `docs/WRITEUP.md`. Left: the hosted deploy and the demo video.
 
 ## Contributing
 
 Issues and pull requests are welcome. Please open an issue first for larger
 changes so we can agree on the approach.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and checks, and
+[SECURITY.md](SECURITY.md) to report a vulnerability privately.
 
 ## License
 
