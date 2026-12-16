@@ -52,11 +52,12 @@ export function cleanPublishing(publishing: Publishing): Publishing | undefined 
 }
 
 /**
- * Generates an app from a prompt, or re-renders a spec, reading the
- * progress stream. Calls `onStage` as each stage starts.
+ * Generates an app from a prompt, changes one with an instruction, or
+ * re-renders a spec, reading the progress stream. Calls `onStage` as each
+ * stage starts.
  */
 export async function generateApp(
-  input: { prompt: string } | { spec: AppSpec },
+  input: { prompt: string } | { spec: AppSpec } | { spec: AppSpec; instruction: string },
   options: { publishing?: Publishing; signal?: AbortSignal; onStage?: (stage: GenerateStage) => void } = {},
 ): Promise<GenerateResult> {
   const response = await fetch("/api/generate/stream", {

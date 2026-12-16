@@ -1,6 +1,6 @@
 import { SpecError } from "@naechste/generator";
 import { EnvError } from "@/lib/env";
-import { generate, generateBodySchema } from "@/lib/generate";
+import { callsModel, generate, generateBodySchema } from "@/lib/generate";
 import { checkRateLimit, jsonError as error, readJson } from "@/lib/http";
 import { generateLimit, rerenderLimit } from "@/lib/limits";
 
@@ -10,7 +10,8 @@ const MAX_BODY_BYTES = 64 * 1024;
 
 /**
  * POST /api/generate
- * Body: { "prompt": "..." } or { "spec": AppSpec }, both with optional
+ * Body: { "prompt": "..." }, { "spec": AppSpec } or
+ * { "spec": AppSpec, "instruction": "add a due date field" }, all with optional
  * "publishing": { authorName, authorEmail, repositoryUrl, version }
  * Returns: { spec, files: [{ path, contents }], usage, appStore }
  *
@@ -21,12 +22,12 @@ export async function POST(request: Request) {
   if (!read.ok) return read.response;
   const body = generateBodySchema.safeParse(read.json);
   if (!body.success) {
-    return error(400, "Send either a prompt or a spec", {
+    return error(400, "Send a prompt, a spec, or a spec with an instruction", {
       issues: body.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`),
     });
   }
-  // Only prompts call the model; re-rendering a spec is cheap.
-  const limited = checkRateLimit(request, "prompt" in body.data ? generateLimit : rerenderLimit);
+  // Prompts and change requests call the model; re-rendering a spec is cheap.
+  const limited = checkRateLimit(request, callsModel(body.data) ? generateLimit : rerenderLimit);
   if (limited) return limited;
 
   try {

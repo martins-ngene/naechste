@@ -14,6 +14,7 @@ import { cleanPublishing, downloadApp, generateApp } from "@/lib/client-api";
 import type { AppSpec, GenerateResult, GenerateStage, Publishing } from "@/lib/types";
 
 const MAX_PROMPT = 2000;
+const MAX_INSTRUCTION = 500;
 const STORAGE_KEY = "naechste.app";
 
 const EXAMPLES = [
@@ -105,6 +106,53 @@ function SpecEditor({ spec, busy, onRender }: { spec: AppSpec; busy: boolean; on
   );
 }
 
+const CHANGE_EXAMPLES = ["Add a due date field", "Make the note required", "Add a priority: low, normal, high"];
+
+/** "Add a due date field": asks the model to change the current app. */
+function ChangeForm({ busy, disabled, onChange }: { busy: boolean; disabled: boolean; onChange: (instruction: string) => void }) {
+  const [instruction, setInstruction] = useState("");
+  const ready = instruction.trim().length >= 3 && !disabled;
+  const send = (event?: FormEvent) => {
+    event?.preventDefault();
+    if (ready) onChange(instruction.trim());
+  };
+  return (
+    <form onSubmit={send} className="flex flex-col gap-2 rounded-xl border border-zinc-200 p-4 dark:border-zinc-800">
+      <label htmlFor="change" className="text-sm font-medium">
+        Change this app
+      </label>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <input
+          id="change"
+          className={`${inputClass} flex-1`}
+          value={instruction}
+          maxLength={MAX_INSTRUCTION}
+          placeholder="Add a due date field"
+          onChange={(e) => setInstruction(e.target.value)}
+        />
+        <Button type="submit" variant="primary" busy={busy} disabled={!ready}>
+          Apply change
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        {CHANGE_EXAMPLES.map((example) => (
+          <button
+            key={example}
+            type="button"
+            onClick={() => setInstruction(example)}
+            className="rounded-full border border-zinc-200 px-3 py-1 text-xs text-zinc-600 hover:border-zinc-400 dark:border-zinc-800 dark:text-zinc-400"
+          >
+            {example}
+          </button>
+        ))}
+      </div>
+      <p className="text-xs text-zinc-500">
+        The app id stays the same, so installing again updates the app you already installed.
+      </p>
+    </form>
+  );
+}
+
 export function Builder() {
   const savedText = useSaved();
   const restored = useMemo<Saved | null>(() => {
@@ -120,7 +168,7 @@ export function Builder() {
   // undefined: nothing new this visit, show what was restored.
   const [current, setCurrent] = useState<Saved | null | undefined>(undefined);
   const [revision, setRevision] = useState(0);
-  const [running, setRunning] = useState<null | { kind: "prompt" | "render"; stages: GenerateStage[]; startedAt: number }>(null);
+  const [running, setRunning] = useState<null | { kind: "prompt" | "edit" | "render"; stages: GenerateStage[]; startedAt: number }>(null);
   const [error, setError] = useState<ReturnType<typeof errorMessage> | null>(null);
   const [tab, setTab] = useState<Tab>("preview");
   const [downloading, setDownloading] = useState<"zip" | "tar.gz" | null>(null);
@@ -136,12 +184,16 @@ export function Builder() {
     if (githubReturn) window.history.replaceState(null, "", window.location.pathname);
   }, [githubReturn]);
 
-  const run = async (input: { prompt: string } | { spec: AppSpec }, nextPublishing: Publishing) => {
+  const run = async (
+    input: { prompt: string } | { spec: AppSpec } | { spec: AppSpec; instruction: string },
+    nextPublishing: Publishing,
+  ) => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     setError(null);
-    setRunning({ kind: "prompt" in input ? "prompt" : "render", stages: [], startedAt: Date.now() });
+    const kind = "prompt" in input ? "prompt" : "instruction" in input ? "edit" : "render";
+    setRunning({ kind, stages: [], startedAt: Date.now() });
     try {
       const generated = await generateApp(input, {
         publishing: nextPublishing,
@@ -152,7 +204,7 @@ export function Builder() {
       setCurrent(saved);
       setRevision((n) => n + 1);
       persist(saved);
-      if ("prompt" in input) setTab("preview");
+      if (kind !== "render") setTab("preview");
     } catch (e) {
       if (!controller.signal.aborted) setError(errorMessage(e));
     } finally {
@@ -257,6 +309,12 @@ export function Builder() {
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="flex min-w-0 flex-col gap-4">
+              <ChangeForm
+                key={`change-${revision}`}
+                busy={running?.kind === "edit"}
+                disabled={!!running}
+                onChange={(instruction) => void run({ spec: result.spec, instruction }, publishing)}
+              />
               <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-zinc-200 dark:border-zinc-800">
                 {TABS.map((t) => (
                   <button

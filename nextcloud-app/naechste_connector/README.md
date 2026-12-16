@@ -62,3 +62,25 @@ password all the same.
 
 The connector uses Nextcloud's `OC\Installer` to install new apps, the same
 class `occ app:enable` uses, because no public API installs an app from disk.
+
+## Development
+
+The unit tests cover request signatures (valid, tampered, replayed, expired,
+wrong key, malformed headers) and the installer (new install, update,
+ownership, shipped apps, unsafe paths, bad payloads, size limit, failed
+install). They run against Nextcloud's public API package, with a small stub
+for `OC\Installer`:
+
+```bash
+cd nextcloud-app/naechste_connector
+composer install
+composer test
+```
+
+Package the app without the development files:
+
+```bash
+tar -czf naechste_connector.tar.gz -C nextcloud-app \
+  --exclude=vendor --exclude=tests --exclude='composer.*' --exclude=.gitignore \
+  naechste_connector
+```

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web-and-packages:
+    name: Web, generator and sandbox
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # The generator checks generated apps with php -l and xmllint.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: none
+      - name: Install xmllint
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  connector:
+    name: Nextcloud connector
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: nextcloud-app/naechste_connector
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+      - name: Install xmllint
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils
+      - uses: actions/cache@v4
+        with:
+          path: nextcloud-app/naechste_connector/vendor
+          key: connector-vendor-${{ hashFiles('nextcloud-app/naechste_connector/composer.lock') }}
+      - run: composer install --no-interaction --no-progress
+      - run: composer lint
+      - name: Validate appinfo/info.xml
+        run: xmllint --noout --schema ../../packages/generator/schema/info.xsd appinfo/info.xml
+      - run: composer test
