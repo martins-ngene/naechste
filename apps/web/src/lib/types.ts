@@ -11,7 +11,7 @@ export interface AppFile {
   contents: string;
 }
 
-export type GenerateStage = "spec" | "repair" | "render" | "check";
+export type GenerateStage = "spec" | "edit" | "repair" | "render" | "check";
 
 export interface GenerateResult {
   spec: AppSpec;

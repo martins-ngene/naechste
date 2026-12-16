@@ -6,12 +6,13 @@ import { Spinner, cx } from "@/components/ui";
 
 const LABELS: Record<GenerateStage, string> = {
   spec: "Reading your description and designing the app",
+  edit: "Applying your change to the design",
   repair: "Fixing a problem in the design",
   render: "Writing the app's files",
   check: "Running the App Store checks",
 };
 
-const ORDER: GenerateStage[] = ["spec", "repair", "render", "check"];
+const ORDER: GenerateStage[] = ["spec", "edit", "repair", "render", "check"];
 
 /** Stage list with an elapsed timer while generation runs. */
 export function Progress({ stages, startedAt }: { stages: GenerateStage[]; startedAt: number }) {
@@ -21,8 +22,15 @@ export function Progress({ stages, startedAt }: { stages: GenerateStage[]; start
     return () => clearInterval(timer);
   }, []);
   const current = stages.at(-1);
-  // "repair" only shows when it happened.
-  const shown = ORDER.filter((stage) => stage !== "repair" || stages.includes("repair"));
+  // A run starts with "spec" (new app) or "edit" (change); "repair" only
+  // shows when it happened.
+  const editing = stages.includes("edit");
+  const shown = ORDER.filter((stage) => {
+    if (stage === "repair") return stages.includes("repair");
+    if (stage === "spec") return !editing;
+    if (stage === "edit") return editing;
+    return true;
+  });
   const seconds = Math.max(0, (now - startedAt) / 1000);
 
   return (
@@ -45,7 +53,7 @@ export function Progress({ stages, startedAt }: { stages: GenerateStage[]; start
           );
         })}
       </ol>
-      {current === "spec" && seconds > 20 && (
+      {(current === "spec" || current === "edit") && seconds > 20 && (
         <p className="mt-4 text-xs text-zinc-500">Bigger apps take the model a little longer.</p>
       )}
     </div>
