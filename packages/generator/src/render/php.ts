@@ -336,23 +336,32 @@ export function renderMigration(spec: AppSpec, ctx: RenderContext): string {
   const tables = spec.entities
     .map((entity) => {
       const table = tableName(spec, entity);
-      const columns = entity.fields
-        .map((f) => {
-          const t = phpFieldType(f);
-          const opts = ["'notnull' => false"];
-          if (t.length) opts.push(`'length' => ${t.length}`);
-          return `$table->addColumn('${columnName(f.name)}', Types::${t.column}, [${opts.join(", ")}]);`;
-        })
+      const columns = entity.fields.map((f) => {
+        const t = phpFieldType(f);
+        const opts = ["'notnull' => false"];
+        if (t.length) opts.push(`'length' => ${t.length}`);
+        return { name: columnName(f.name), type: t.column, opts: opts.join(", ") };
+      });
+      const create = columns
+        .map((c) => `$table->addColumn('${c.name}', Types::${c.type}, [${c.opts}]);`)
+        .join("\n");
+      // An app changed after it was installed keeps its table and data; add
+      // the columns that are new. Columns are never dropped or retyped here.
+      const add = columns
+        .map((c) => `if (!$table->hasColumn('${c.name}')) {\n\t$table->addColumn('${c.name}', Types::${c.type}, [${c.opts}]);\n}`)
         .join("\n");
       return `if (!$schema->hasTable('${table}')) {
 	$table = $schema->createTable('${table}');
 	$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
 	$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
-${indent(columns, 1)}
+${indent(create, 1)}
 	$table->addColumn('created_at', Types::BIGINT, ['notnull' => true]);
 	$table->addColumn('updated_at', Types::BIGINT, ['notnull' => true]);
 	$table->setPrimaryKey(['id']);
 	$table->addIndex(['user_id'], '${table.slice(0, 50)}_uid');
+} else {
+	$table = $schema->getTable('${table}');
+${indent(add, 1)}
 }`;
     })
     .join("\n\n");

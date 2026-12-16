@@ -38,6 +38,29 @@ class Version1000Date20261214120000 extends SimpleMigrationStep {
 			$table->addColumn('updated_at', Types::BIGINT, ['notnull' => true]);
 			$table->setPrimaryKey(['id']);
 			$table->addIndex(['user_id'], 'book_club_notes_book_uid');
+		} else {
+			$table = $schema->getTable('book_club_notes_book');
+			if (!$table->hasColumn('title')) {
+				$table->addColumn('title', Types::STRING, ['notnull' => false, 'length' => 255]);
+			}
+			if (!$table->hasColumn('author')) {
+				$table->addColumn('author', Types::STRING, ['notnull' => false, 'length' => 255]);
+			}
+			if (!$table->hasColumn('pages')) {
+				$table->addColumn('pages', Types::FLOAT, ['notnull' => false]);
+			}
+			if (!$table->hasColumn('finished')) {
+				$table->addColumn('finished', Types::BOOLEAN, ['notnull' => false]);
+			}
+			if (!$table->hasColumn('started_on')) {
+				$table->addColumn('started_on', Types::STRING, ['notnull' => false, 'length' => 10]);
+			}
+			if (!$table->hasColumn('rating')) {
+				$table->addColumn('rating', Types::STRING, ['notnull' => false, 'length' => 64]);
+			}
+			if (!$table->hasColumn('notes')) {
+				$table->addColumn('notes', Types::TEXT, ['notnull' => false]);
+			}
 		}
 
 		if (!$schema->hasTable('book_club_notes_meeting')) {
@@ -50,6 +73,14 @@ class Version1000Date20261214120000 extends SimpleMigrationStep {
 			$table->addColumn('updated_at', Types::BIGINT, ['notnull' => true]);
 			$table->setPrimaryKey(['id']);
 			$table->addIndex(['user_id'], 'book_club_notes_meeting_uid');
+		} else {
+			$table = $schema->getTable('book_club_notes_meeting');
+			if (!$table->hasColumn('topic')) {
+				$table->addColumn('topic', Types::STRING, ['notnull' => false, 'length' => 255]);
+			}
+			if (!$table->hasColumn('starts_at')) {
+				$table->addColumn('starts_at', Types::STRING, ['notnull' => false, 'length' => 32]);
+			}
 		}
 
 		return $schema;
