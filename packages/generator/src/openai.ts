@@ -185,16 +185,71 @@ export function stripNulls(value: unknown): unknown {
   return value;
 }
 
+export const EDIT_SYSTEM_PROMPT = `${SYSTEM_PROMPT}
+
+You are now changing an existing app. You get its current spec and one change request.
+- Apply only the requested change; keep everything else exactly as it is.
+- Keep appId unchanged. Keep existing entity and field names unless the change asks to rename them, so stored data still fits.
+- Return the whole updated spec, not a diff.`;
+
+export const MAX_INSTRUCTION_LENGTH = 500;
+
+function checkText(value: string, what: string, max: number): string {
+  const text = value.trim();
+  if (!text) throw new Error(`${what} is empty`);
+  if (text.length > max) {
+    throw new Error(`${what} is longer than ${max} characters`);
+  }
+  return text;
+}
+
 export async function promptToSpec(
   prompt: string,
   options: PromptToSpecOptions,
 ): Promise<PromptToSpecResult> {
-  const text = prompt.trim();
-  if (!text) throw new Error("Prompt is empty");
-  if (text.length > MAX_PROMPT_LENGTH) {
-    throw new Error(`Prompt is longer than ${MAX_PROMPT_LENGTH} characters`);
-  }
+  const text = checkText(prompt, "Prompt", MAX_PROMPT_LENGTH);
+  return requestSpec(
+    [
+      { role: "system", content: SYSTEM_PROMPT },
+      { role: "user", content: text },
+    ],
+    options,
+  );
+}
 
+/**
+ * Existing spec + a change in plain words ("add a due date field") -> the
+ * updated spec. The app id never changes, so an installed app is updated in
+ * place rather than installed twice.
+ */
+export async function editSpec(
+  spec: AppSpec,
+  instruction: string,
+  options: PromptToSpecOptions,
+): Promise<PromptToSpecResult> {
+  const text = checkText(instruction, "Change request", MAX_INSTRUCTION_LENGTH);
+  const current = parseAppSpec(spec);
+  return requestSpec(
+    [
+      { role: "system", content: EDIT_SYSTEM_PROMPT },
+      {
+        role: "user",
+        content: `Current spec:\n${JSON.stringify(current)}\n\nChange request: ${text}`,
+      },
+    ],
+    options,
+    (value) =>
+      value && typeof value === "object"
+        ? { ...(value as Record<string, unknown>), appId: current.appId }
+        : value,
+  );
+}
+
+async function requestSpec(
+  messages: Array<{ role: string; content: string }>,
+  options: PromptToSpecOptions,
+  adjust: (value: unknown) => unknown = (value) => value,
+): Promise<PromptToSpecResult> {
   const model = options.model ?? DEFAULT_MODEL;
   const maxTokens = options.maxTokens ?? DEFAULT_MAX_TOKENS;
   const repairAttempts = options.repairAttempts ?? 1;
@@ -202,10 +257,6 @@ export async function promptToSpec(
   const baseUrl = options.baseUrl ?? "https://api.openai.com/v1";
   const log = options.logger ?? (() => {});
 
-  const messages: Array<{ role: string; content: string }> = [
-    { role: "system", content: SYSTEM_PROMPT },
-    { role: "user", content: text },
-  ];
   const usage: TokenUsage = {
     model,
     promptTokens: 0,
@@ -264,7 +315,7 @@ export async function promptToSpec(
     const content = choice.message.content ?? "";
 
     try {
-      const spec = parseAppSpec(stripNulls(JSON.parse(content)));
+      const spec = parseAppSpec(adjust(stripNulls(JSON.parse(content))));
       return { spec, usage };
     } catch (error) {
       if (!(error instanceof SpecError) || attempt === repairAttempts) {

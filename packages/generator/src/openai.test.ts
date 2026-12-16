@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { leaveRequestsSpec } from "./fixtures/leave-requests.js";
-import { promptToSpec, stripNulls } from "./openai.js";
+import { EDIT_SYSTEM_PROMPT, editSpec, promptToSpec, stripNulls } from "./openai.js";
+import { parseAppSpec } from "./spec.js";
 import { SpecError } from "./spec.js";
 
 function completion(content: unknown, tokens = [100, 50]) {
@@ -97,5 +98,66 @@ describe("promptToSpec", () => {
       .fn()
       .mockResolvedValue(new Response("quota exceeded", { status: 429 }));
     await expect(promptToSpec("x", { apiKey: "t", fetch: fetchMock })).rejects.toThrow("429");
+  });
+});
+
+describe("editSpec", () => {
+  const current = parseAppSpec(leaveRequestsSpec);
+  const withDueDate = {
+    ...leaveRequestsSpec,
+    entities: [
+      {
+        ...leaveRequestsSpec.entities[0]!,
+        fields: [
+          ...leaveRequestsSpec.entities[0]!.fields,
+          { name: "dueDate", label: "Due date", type: "date", required: false },
+        ],
+      },
+    ],
+  };
+
+  it("sends the current spec and the change, and returns the updated spec", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(completion(withDueDate));
+    const { spec } = await editSpec(current, "  add a due date field ", {
+      apiKey: "test",
+      fetch: fetchMock,
+    });
+    const body = JSON.parse(fetchMock.mock.calls[0]![1].body as string);
+    expect(body.messages[0]).toEqual({ role: "system", content: EDIT_SYSTEM_PROMPT });
+    expect(body.messages[1].content).toContain(JSON.stringify(current));
+    expect(body.messages[1].content).toContain("Change request: add a due date field");
+    expect(spec.entities[0]!.fields.map((f) => f.name)).toContain("dueDate");
+  });
+
+  it("keeps the app id even if the model changes it", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(completion({ ...withDueDate, appId: "leave_tracker" }));
+    const { spec } = await editSpec(current, "add a due date field", { apiKey: "test", fetch: fetchMock });
+    expect(spec.appId).toBe("leave_desk");
+  });
+
+  it("repairs an invalid answer once", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(completion({ ...withDueDate, entities: [] }))
+      .mockResolvedValueOnce(completion(withDueDate));
+    const { spec, usage } = await editSpec(current, "add a due date field", { apiKey: "test", fetch: fetchMock });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(spec.appId).toBe("leave_desk");
+    expect(usage.totalTokens).toBe(300);
+  });
+
+  it("rejects an empty or overlong change request without calling the model", async () => {
+    const fetchMock = vi.fn();
+    await expect(editSpec(current, "   ", { apiKey: "test", fetch: fetchMock })).rejects.toThrow("empty");
+    await expect(editSpec(current, "x".repeat(501), { apiKey: "test", fetch: fetchMock })).rejects.toThrow("500");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid current spec", async () => {
+    const fetchMock = vi.fn();
+    await expect(
+      editSpec({ ...current, appId: "Bad Id" }, "add a field", { apiKey: "test", fetch: fetchMock }),
+    ).rejects.toBeInstanceOf(SpecError);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
