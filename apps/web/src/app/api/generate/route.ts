@@ -1,69 +1,36 @@
-import {
-  MAX_PROMPT_LENGTH,
-  SpecError,
-  parseAppSpec,
-  promptToSpec,
-  specToFiles,
-  type AppSpec,
-  type TokenUsage,
-} from "@naechste/generator";
-import { z } from "zod";
-import { EnvError, getEnv } from "@/lib/env";
+import { SpecError } from "@naechste/generator";
+import { EnvError } from "@/lib/env";
+import { generate, generateBodySchema } from "@/lib/generate";
 import { checkRateLimit, jsonError as error, readJson } from "@/lib/http";
-import { createRateLimiter } from "@/lib/rate-limit";
+import { generateLimit, rerenderLimit } from "@/lib/limits";
 
 export const maxDuration = 60;
 
 const MAX_BODY_BYTES = 64 * 1024;
 
-const bodySchema = z.union([
-  z.object({
-    prompt: z.string().trim().min(10, "prompt must be at least 10 characters").max(MAX_PROMPT_LENGTH),
-  }),
-  // Re-render an edited spec without calling the model.
-  z.object({ spec: z.unknown() }),
-]);
-
-// 5 generations per client per 10 minutes.
-const rateLimit = createRateLimiter(5, 10 * 60 * 1000);
-
 /**
  * POST /api/generate
- * Body: { "prompt": "..." } or { "spec": AppSpec }
- * Returns: { spec, files: [{ path, contents }], usage }
+ * Body: { "prompt": "..." } or { "spec": AppSpec }, both with optional
+ * "publishing": { authorName, authorEmail, repositoryUrl, version }
+ * Returns: { spec, files: [{ path, contents }], usage, appStore }
+ *
+ * The web UI uses /api/generate/stream, which reports progress as it goes.
  */
 export async function POST(request: Request) {
-  const limited = checkRateLimit(request, rateLimit);
-  if (limited) return limited;
-
   const read = await readJson(request, MAX_BODY_BYTES);
   if (!read.ok) return read.response;
-  const json = read.json;
-  const body = bodySchema.safeParse(json);
+  const body = generateBodySchema.safeParse(read.json);
   if (!body.success) {
     return error(400, "Send either a prompt or a spec", {
-      issues: body.error.issues.map((i) => i.message),
+      issues: body.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`),
     });
   }
+  // Only prompts call the model; re-rendering a spec is cheap.
+  const limited = checkRateLimit(request, "prompt" in body.data ? generateLimit : rerenderLimit);
+  if (limited) return limited;
 
   try {
-    let spec: AppSpec;
-    let usage: TokenUsage | null = null;
-    if ("prompt" in body.data) {
-      const env = getEnv();
-      const result = await promptToSpec(body.data.prompt, {
-        apiKey: env.OPENAI_API_KEY,
-        model: env.OPENAI_MODEL,
-        signal: request.signal,
-        logger: (message, data) => console.info(`[generate] ${message}`, data ?? ""),
-      });
-      spec = result.spec;
-      usage = result.usage;
-    } else {
-      spec = parseAppSpec(body.data.spec);
-    }
-    const files = specToFiles(spec);
-    return Response.json({ spec, files, usage });
+    return Response.json(await generate(body.data, { signal: request.signal }));
   } catch (e) {
     if (e instanceof SpecError) {
       return error(422, "The app spec is invalid", { issues: e.issues });

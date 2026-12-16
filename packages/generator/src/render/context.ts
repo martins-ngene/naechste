@@ -14,6 +14,8 @@ export interface RenderOptions {
   bugsUrl?: string;
   /** Nextcloud server versions the app declares support for. */
   nextcloud?: { min: string; max: string };
+  /** Source repository, written to info.xml as website and repository. */
+  repositoryUrl?: string;
 }
 
 export type RenderContext = Required<RenderOptions>;
@@ -31,5 +33,6 @@ export function resolveContext(options: RenderOptions = {}): RenderContext {
       min: NEXTCLOUD_STABLE,
       max: NEXTCLOUD_STABLE,
     },
+    repositoryUrl: options.repositoryUrl ?? "",
   };
 }

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+  - SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	  xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>naechste_connector</id>
+	<name>Nächste Connector</name>
+	<summary>Install apps built with Nächste into this Nextcloud.</summary>
+	<description><![CDATA[Nächste builds Nextcloud apps from a sentence. This connector lets the Nächste web app install the apps you generate straight into this Nextcloud.
+
+Every install request is signed with a key that only an admin of this Nextcloud can see (Administration settings > Additional settings). The connector only installs and updates apps it installed itself, never apps shipped with Nextcloud or apps that are already present.]]></description>
+	<version>0.1.0</version>
+	<licence>AGPL-3.0-or-later</licence>
+	<author homepage="https://github.com/martins-ngene">Martins Ngene</author>
+	<namespace>NaechsteConnector</namespace>
+	<category>tools</category>
+	<website>https://github.com/martins-ngene/naechste</website>
+	<bugs>https://github.com/martins-ngene/naechste/issues</bugs>
+	<repository type="git">https://github.com/martins-ngene/naechste.git</repository>
+	<dependencies>
+		<php min-version="8.2"/>
+		<nextcloud min-version="33" max-version="35"/>
+	</dependencies>
+	<settings>
+		<admin>OCA\NaechsteConnector\Settings\Admin</admin>
+	</settings>
+</info>

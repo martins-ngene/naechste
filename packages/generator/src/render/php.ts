@@ -49,6 +49,9 @@ export function renderInfoXml(spec: AppSpec, ctx: RenderContext): string {
     author.email ? ` mail="${xmlEscape(author.email)}"` : "",
     author.homepage ? ` homepage="${xmlEscape(author.homepage)}"` : "",
   ].join("");
+  const repo = ctx.repositoryUrl.replace(/\.git$/, "");
+  const website = repo ? `\n\t<website>${xmlEscape(repo)}</website>` : "";
+  const repository = repo ? `\n\t<repository type="git">${xmlEscape(repo)}.git</repository>` : "";
   const navigation =
     nav.length > 0
       ? `
@@ -76,8 +79,8 @@ export function renderInfoXml(spec: AppSpec, ctx: RenderContext): string {
 	<licence>AGPL-3.0-or-later</licence>
 	<author${authorAttrs}>${xmlEscape(author.name)}</author>
 	<namespace>${appNamespace(spec)}</namespace>
-	<category>${spec.category}</category>
-	<bugs>${xmlEscape(ctx.bugsUrl)}</bugs>
+	<category>${spec.category}</category>${website}
+	<bugs>${xmlEscape(ctx.bugsUrl)}</bugs>${repository}
 	<dependencies>
 		<nextcloud min-version="${ctx.nextcloud.min}" max-version="${ctx.nextcloud.max}"/>
 	</dependencies>${navigation}

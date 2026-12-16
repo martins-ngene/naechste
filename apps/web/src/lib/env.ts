@@ -33,12 +33,10 @@ const envSchema = z.object({
   // Web app
   NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
 
-  // Connector
-  CONNECTOR_SHARED_SECRET: required,
-
-  // GitHub export (later milestone)
+  // GitHub export (optional; all three are needed to turn it on)
   GITHUB_CLIENT_ID: optional,
   GITHUB_CLIENT_SECRET: optional,
+  SESSION_SECRET: optional.refine((value) => !value || value.length >= 32, "must be at least 32 characters"),
 });
 
 export type Env = z.infer<typeof envSchema>;
