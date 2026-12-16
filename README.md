@@ -118,7 +118,9 @@ on `localhost` or your home network, and the Nächste server never sees the
 key. To package the connector for another server:
 
 ```bash
-tar -czf naechste_connector.tar.gz -C nextcloud-app naechste_connector
+tar -czf naechste_connector.tar.gz -C nextcloud-app \
+  --exclude=vendor --exclude=tests --exclude='composer.*' --exclude=.gitignore \
+  naechste_connector
 ```
 
 The connector only ever replaces apps it installed itself; see its README for

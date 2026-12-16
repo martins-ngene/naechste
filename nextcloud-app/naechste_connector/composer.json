@@ -1,0 +1,36 @@
+{
+	"name": "martins-ngene/naechste-connector",
+	"description": "Install apps built with Nächste into your own Nextcloud.",
+	"license": "AGPL-3.0-or-later",
+	"type": "project",
+	"autoload": {
+		"psr-4": {
+			"OCA\\NaechsteConnector\\": "lib/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"OCA\\NaechsteConnector\\Tests\\": "tests/",
+			"OCP\\": "vendor/nextcloud/ocp/OCP/",
+			"NCU\\": "vendor/nextcloud/ocp/NCU/"
+		}
+	},
+	"require": {
+		"php": ">=8.2"
+	},
+	"require-dev": {
+		"nextcloud/ocp": "dev-stable35",
+		"phpunit/phpunit": "^11.5"
+	},
+	"scripts": {
+		"test": "phpunit -c tests/phpunit.xml",
+		"lint": "find appinfo lib templates tests -name '*.php' -print0 | xargs -0 -n1 php -l"
+	},
+	"config": {
+		"optimize-autoloader": true,
+		"sort-packages": true,
+		"platform": {
+			"php": "8.3"
+		}
+	}
+}
